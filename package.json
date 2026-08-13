@@ -1,0 +1,38 @@
+{
+  "name": "codefast",
+  "license": "MIT",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "scripts": {
+    "gen-third-party-notices": "node scripts/gen-third-party-notices.mjs",
+    "verify-third-party-notices": "node scripts/gen-third-party-notices.mjs --check",
+    "dsh:verify": "node scripts/dsh-source/verify.mjs",
+    "typert:generate": "node scripts/typert/generate.mjs",
+    "build": "node scripts/typert/generate.mjs && pnpm --dir apps/web build && node scripts/build-worker.mjs",
+    "dev": "pnpm build && node scripts/serve-local.mjs",
+    "typecheck": "node scripts/typert/generate.mjs && node scripts/typecheck/check.mjs",
+    "test": "node --test packages/cloudflare-worker/codefast-cloudflare-worker-http/tests/request-origin.test.ts tests/*.test.mjs",
+    "check": "pnpm dsh:verify && pnpm run verify-third-party-notices && pnpm build && pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "0.82.1",
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@jridgewell/gen-mapping": "^0.3.13",
+    "@standard-schema/spec": "^1.1.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.15.3",
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260405.0",
+    "typescript": "6.0.3",
+    "undici": "^7.30.2",
+    "ws": "8.23.0",
+    "zod": "^4.4.3"
+  }
+}
