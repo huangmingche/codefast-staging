@@ -6,9 +6,9 @@ CodeFast is licensed under [MIT](LICENSE). Third-party components retain their o
 
 ## DeepSeek Harness
 
-[DeepSeek Harness 0.1.0-rc.5](https://github.com/deepseek-ai/deepseek-harness/blob/47f943859bef60e4160492346772ded9b24f765a/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/47f943859bef60e4160492346772ded9b24f765a/LICENSE). Copyright (c) 2026 DeepSeek.
+[DeepSeek Harness 0.1.0-rc.6](https://github.com/deepseek-ai/deepseek-harness/blob/15148dbd9a1d1f1ef1a26e5749b32af0cd663935/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/15148dbd9a1d1f1ef1a26e5749b32af0cd663935/LICENSE). Copyright (c) 2026 DeepSeek.
 
-CodeFast reuses the Web client and plugins and adapts SQLite session persistence for Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/47f943859bef60e4160492346772ded9b24f765a/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
+CodeFast reuses the Web client and plugins and adapts SQLite session persistence for Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/15148dbd9a1d1f1ef1a26e5749b32af0cd663935/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
 
 [Cordiverse Paper](https://github.com/cordiverse/paper) is a reference submodule. Its contents are not bundled with the application.
 
