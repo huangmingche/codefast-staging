@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-test("dsh:verify rejects a clean Paper checkout at the wrong commit", (t) => {
+test("dsh:verify rejects a mismatched gitlink for either clean submodule", (t) => {
   const root = fileURLToPath(new URL("../", import.meta.url));
   const fixture = mkdtempSync(join(tmpdir(), "codefast-verify-"));
   t.after(() => rmSync(fixture, { recursive: true, force: true }));
@@ -15,6 +15,9 @@ test("dsh:verify rejects a clean Paper checkout at the wrong commit", (t) => {
   for (const file of [script, "dsh-source.lock.json"]) {
     copyFileSync(join(root, file), join(fixture, file));
   }
+
+  mkdirSync(join(fixture, "scripts/conformance"), { recursive: true });
+  copyFileSync(join(root, "scripts/conformance/lib.mjs"), join(fixture, "scripts/conformance/lib.mjs"));
 
   // Vary only the fixture's gitlink. Never switch the developer's submodules.
   const git = (...args) => execFileSync("git", args, { cwd: fixture, encoding: "utf8" }).trim();
@@ -29,10 +32,13 @@ test("dsh:verify rejects a clean Paper checkout at the wrong commit", (t) => {
     symlinkSync(join(root, path), join(fixture, path), "junction");
   }
   verify();
-  const wrong = git("rev-parse", `:${harness}`);
-  const actual = git("rev-parse", `:${paper}`);
-  pin(paper, wrong);
-  assert.throws(verify, (error) =>
-    error.stderr.toString().includes(`${paper}: expected commit ${wrong}, found ${actual}`),
-  );
+  for (const [path, other] of [[paper, harness], [harness, paper]]) {
+    const expected = git("rev-parse", `:${other}`);
+    const actual = git("rev-parse", `:${path}`);
+    pin(path, expected);
+    assert.throws(verify, (error) =>
+      error.stderr.toString().includes(`${path}: expected commit ${expected}, found ${actual}`),
+    );
+    pin(path, actual);
+  }
 });

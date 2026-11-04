@@ -1,12 +1,13 @@
 // Generate the direct-dependency inventory offline from the installed workspace.
 import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { load } from "js-yaml";
+import { createRequire } from "node:module";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (file) => readFileSync(resolve(root, file), "utf8");
 const json = (file) => JSON.parse(read(file));
-const { packages } = load(read("pnpm-workspace.yaml"));
+const { parse } = createRequire(join(root, "apps/web/package.json"))("yaml");
+const { packages } = parse(read("pnpm-workspace.yaml"));
 const manifests = ["package.json", ...globSync(packages.map((p) => p + "/package.json"), { cwd: root })]
   .map((file) => ({ ...json(file), dir: dirname(file) }));
 const internal = new Set(manifests.map((pkg) => pkg.name));
@@ -26,11 +27,12 @@ for (const pkg of manifests) {
       const installed = json(join(pkg.dir, "node_modules", name, "package.json"));
       if (!installed.license) throw new Error("Missing license for " + name);
       const entry = { license: installed.license, url: projectUrl(installed) };
-      const previous = external.get(name);
+      const key = name + "@" + installed.version;
+      const previous = external.get(key);
       if (previous && (previous.license !== entry.license || previous.url !== entry.url)) {
         throw new Error("Conflicting third-party metadata for " + name);
       }
-      external.set(name, { ...entry, runtime: kind !== "devDependencies" || Boolean(previous?.runtime) });
+      external.set(key, { ...entry, runtime: kind !== "devDependencies" || Boolean(previous?.runtime) });
     }
   }
 }
@@ -45,6 +47,10 @@ function table(runtime) {
 }
 
 const harness = json("dsh-source.lock.json");
+const forks = globSync("packages/*/*/package.json", { cwd: root }).sort()
+  .map(file => json(file)).filter(pkg => pkg.codefast?.forkOf)
+  .map(({ name, codefast: { forkOf } }) => "- `" + name + "` adapts `" + forkOf.package + "` (" + forkOf.license + ").")
+  .join("\n");
 const upstream = harness.repository.replace(/\.git$/, "") + "/blob/" + harness.commit;
 const license = read(join(harness.referencePath, "LICENSE"));
 const copyright = license.match(/^Copyright .+$/m)?.[0];
@@ -58,9 +64,13 @@ CodeFast is licensed under [MIT](LICENSE). Third-party components retain their o
 
 ## DeepSeek Harness
 
-[DeepSeek Harness ${harness.version}](${upstream}/README.md) is licensed under [MIT](${upstream}/LICENSE). ${copyright}.
+[DeepSeek Harness ${harness.tag}](${upstream}/README.md) is licensed under [MIT](${upstream}/LICENSE). ${copyright}.
 
-CodeFast reuses the Web client and plugins and adapts SQLite session persistence for Cloudflare Workers. See the [upstream notices](${upstream}/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
+CodeFast adapts the Web client and host services to Cloudflare Workers. See the [upstream notices](${upstream}/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
+
+The following adaptations retain the original DeepSeek copyright and MIT license.
+
+${forks}
 
 [Cordiverse Paper](https://github.com/cordiverse/paper) is a reference submodule. Its contents are not bundled with the application.
 

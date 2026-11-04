@@ -6,9 +6,22 @@ CodeFast is licensed under [MIT](LICENSE). Third-party components retain their o
 
 ## DeepSeek Harness
 
-[DeepSeek Harness 0.1.0-rc.6](https://github.com/deepseek-ai/deepseek-harness/blob/15148dbd9a1d1f1ef1a26e5749b32af0cd663935/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/15148dbd9a1d1f1ef1a26e5749b32af0cd663935/LICENSE). Copyright (c) 2026 DeepSeek.
+[DeepSeek Harness dsh-v0.2.2-rc.1](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/LICENSE). Copyright (c) 2026 DeepSeek.
 
-CodeFast reuses the Web client and plugins and adapts SQLite session persistence for Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/15148dbd9a1d1f1ef1a26e5749b32af0cd663935/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
+CodeFast adapts the Web client and host services to Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
+
+The following adaptations retain the original DeepSeek copyright and MIT license.
+
+- `@codefast/client-agent-preset` adapts `@deepseek-ai/dsh-client-ui-agent-preset` (MIT).
+- `@codefast/client-commands` adapts `@deepseek-ai/dsh-client-ui-commands` (MIT).
+- `@codefast/client-deepseek-provider` adapts `@deepseek-ai/dsh-client-ui-settings-models` (MIT).
+- `@codefast/client-locale-label` adapts `@deepseek-ai/dsh-client-locale` (MIT).
+- `@codefast/client-model-selection` adapts `@deepseek-ai/dsh-client-ui-model-selection` (MIT).
+- `@codefast/client-settings-navigation` adapts `@deepseek-ai/dsh-client-ui-settings-general` (MIT).
+- `@codefast/client-sidebar-right` adapts `@deepseek-ai/dsh-client-ui-sidebar-right` (MIT).
+- `@codefast/cloudflare-worker-permissions` adapts `@deepseek-ai/dsh-permission-presets` (MIT).
+- `@codefast/cloudflare-worker-session-host` adapts `@deepseek-ai/dsh-api-session-controller` (MIT).
+- `@codefast/cloudflare-worker-wire-rpc` adapts `@deepseek-ai/dsh-api-gateway` (MIT).
 
 [Cordiverse Paper](https://github.com/cordiverse/paper) is a reference submodule. Its contents are not bundled with the application.
 
@@ -18,36 +31,68 @@ These tables list direct workspace dependencies. See `pnpm-lock.yaml` for transi
 
 | Package | License |
 | --- | --- |
-| [`@earendil-works/pi-ai`](https://github.com/earendil-works/pi) | MIT |
-| [`@shikijs/langs`](https://github.com/shikijs/shiki) | MIT |
-| [`@standard-schema/spec`](https://github.com/standard-schema/standard-schema) | MIT |
-| [`@tanstack/react-virtual`](https://github.com/TanStack/virtual) | MIT |
-| [`anser`](https://github.com/IonicaBizau/anser) | MIT |
-| [`clsx`](https://github.com/lukeed/clsx) | MIT |
-| [`diff`](https://github.com/kpdecker/jsdiff) | BSD-3-Clause |
-| [`eventsource-parser`](https://github.com/rexxars/eventsource-parser) | MIT |
-| [`fflate`](https://github.com/101arrowz/fflate) | MIT |
-| [`immer`](https://github.com/immerjs/immer) | MIT |
-| [`js-yaml`](https://github.com/nodeca/js-yaml) | MIT |
-| [`katex`](https://github.com/KaTeX/KaTeX) | MIT |
-| [`mdast-util-from-markdown`](https://github.com/syntax-tree/mdast-util-from-markdown) | MIT |
-| [`mdast-util-gfm`](https://github.com/syntax-tree/mdast-util-gfm) | MIT |
-| [`mdast-util-math`](https://github.com/syntax-tree/mdast-util-math) | MIT |
-| [`micromark-core-commonmark`](https://github.com/micromark/micromark/tree/main/packages/micromark-core-commonmark) | MIT |
-| [`micromark-extension-gfm`](https://github.com/micromark/micromark-extension-gfm) | MIT |
-| [`micromark-extension-math`](https://github.com/micromark/micromark-extension-math) | MIT |
-| [`micromark-factory-space`](https://github.com/micromark/micromark/tree/main/packages/micromark-factory-space) | MIT |
-| [`micromark-util-character`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-character) | MIT |
-| [`micromark-util-classify-character`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-classify-character) | MIT |
-| [`micromark-util-sanitize-uri`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-sanitize-uri) | MIT |
-| [`micromark-util-symbol`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-symbol) | MIT |
-| [`micromark-util-types`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-types) | MIT |
-| [`react`](https://github.com/facebook/react) | MIT |
-| [`react-dom`](https://github.com/facebook/react) | MIT |
-| [`shiki`](https://github.com/shikijs/shiki) | MIT |
-| [`use-sync-external-store`](https://github.com/facebook/react) | MIT |
-| [`zod`](https://github.com/colinhacks/zod) | MIT |
-| [`zustand`](https://github.com/pmndrs/zustand) | MIT |
+| [`@ai-sdk/openai-compatible@3.0.84`](https://github.com/vercel/ai) | Apache-2.0 |
+| [`@cloudflare/computer@0.8.0`](https://github.com/cloudflare/computer) | MIT |
+| [`@cloudflare/think@0.23.0`](https://github.com/cloudflare/agents) | MIT |
+| [`@fortune-sheet/core@1.0.4`](https://github.com/ruilisi/fortune-sheet) | MIT |
+| [`@fortune-sheet/react@1.0.4`](https://github.com/ruilisi/fortune-sheet) | MIT |
+| [`@js-temporal/polyfill@0.5.1`](https://github.com/js-temporal/temporal-polyfill) | ISC |
+| [`@lexical/history@0.49.0`](https://github.com/facebook/lexical) | MIT |
+| [`@lexical/plain-text@0.49.0`](https://github.com/facebook/lexical) | MIT |
+| [`@lexical/react@0.49.0`](https://github.com/facebook/lexical) | MIT |
+| [`@lexical/text@0.49.0`](https://github.com/facebook/lexical) | MIT |
+| [`@lexical/utils@0.49.0`](https://github.com/facebook/lexical) | MIT |
+| [`@platformatic/vfs@0.5.0`](https://github.com/platformatic/vfs) | MIT |
+| [`@shikijs/langs@4.6.0`](https://github.com/shikijs/shiki) | MIT |
+| [`@standard-schema/spec@1.1.0`](https://github.com/standard-schema/standard-schema) | MIT |
+| [`@tanstack/react-virtual@3.14.10`](https://github.com/TanStack/virtual) | MIT |
+| [`@xterm/addon-fit@0.11.0`](https://github.com/xtermjs/xterm.js/tree/master/addons/addon-fit) | MIT |
+| [`@xterm/xterm@6.0.0`](https://github.com/xtermjs/xterm.js) | MIT |
+| [`agents@0.33.0`](https://github.com/cloudflare/agents) | MIT |
+| [`ai@7.0.162`](https://github.com/vercel/ai) | Apache-2.0 |
+| [`anser@2.3.5`](https://github.com/IonicaBizau/anser) | MIT |
+| [`better-auth@1.7.16`](https://github.com/better-auth/better-auth) | MIT |
+| [`big.js@7.0.1`](https://github.com/MikeMcl/big.js) | MIT |
+| [`clsx@2.1.1`](https://github.com/lukeed/clsx) | MIT |
+| [`diff@9.0.0`](https://github.com/kpdecker/jsdiff) | BSD-3-Clause |
+| [`dompurify@3.5.1`](https://github.com/cure53/DOMPurify) | (MPL-2.0 OR Apache-2.0) |
+| [`eventsource-parser@3.1.1`](https://github.com/rexxars/eventsource-parser) | MIT |
+| [`exceljs@4.4.0`](https://github.com/exceljs/exceljs) | MIT |
+| [`fast-xml-parser@5.12.1`](https://github.com/NaturalIntelligence/fast-xml-parser) | MIT |
+| [`fflate@0.8.3`](https://github.com/101arrowz/fflate) | MIT |
+| [`immer@11.2.9`](https://github.com/immerjs/immer) | MIT |
+| [`just-bash@3.6.0`](https://github.com/vercel-labs/just-bash) | Apache-2.0 |
+| [`katex@0.19.1`](https://github.com/KaTeX/KaTeX) | MIT |
+| [`lexical@0.49.0`](https://github.com/facebook/lexical) | MIT |
+| [`mdast-util-from-markdown@2.1.0`](https://github.com/syntax-tree/mdast-util-from-markdown) | MIT |
+| [`mdast-util-gfm@3.1.0`](https://github.com/syntax-tree/mdast-util-gfm) | MIT |
+| [`mdast-util-math@3.0.0`](https://github.com/syntax-tree/mdast-util-math) | MIT |
+| [`mdast@3.0.0`](https://github.com/wooorm/mdast) | MIT |
+| [`micromark-core-commonmark@2.0.4`](https://github.com/micromark/micromark/tree/main/packages/micromark-core-commonmark) | MIT |
+| [`micromark-extension-gfm@3.0.0`](https://github.com/micromark/micromark-extension-gfm) | MIT |
+| [`micromark-extension-math@3.1.0`](https://github.com/micromark/micromark-extension-math) | MIT |
+| [`micromark-factory-space@2.1.0`](https://github.com/micromark/micromark/tree/main/packages/micromark-factory-space) | MIT |
+| [`micromark-util-character@2.1.1`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-character) | MIT |
+| [`micromark-util-classify-character@2.0.1`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-classify-character) | MIT |
+| [`micromark-util-decode-string@2.0.1`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-decode-string) | MIT |
+| [`micromark-util-sanitize-uri@2.0.1`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-sanitize-uri) | MIT |
+| [`micromark-util-symbol@2.0.1`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-symbol) | MIT |
+| [`micromark-util-types@2.0.3`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-types) | MIT |
+| [`mime@4.1.2`](https://github.com/broofa/mime) | MIT |
+| [`papaparse@5.7.0`](https://github.com/mholt/PapaParse) | MIT |
+| [`pdfjs-dist@6.3.289`](https://github.com/mozilla/pdf.js) | Apache-2.0 |
+| [`picomatch@4.0.7`](https://github.com/micromatch/picomatch) | MIT |
+| [`react-dom@18.3.1`](https://github.com/facebook/react) | MIT |
+| [`react@18.3.1`](https://github.com/facebook/react) | MIT |
+| [`react@19.3.1`](https://github.com/react/react) | MIT |
+| [`rrule@2.8.1`](https://github.com/jakubroztocil/rrule) | BSD-3-Clause |
+| [`shiki@4.6.0`](https://github.com/shikijs/shiki) | MIT |
+| [`simple-icons@16.36.0`](https://github.com/simple-icons/simple-icons) | CC0-1.0 |
+| [`use-sync-external-store@1.6.0`](https://github.com/facebook/react) | MIT |
+| [`xlsx@0.20.3`](https://www.npmjs.com/package/xlsx) | Apache-2.0 |
+| [`yaml@2.9.1`](https://github.com/eemeli/yaml) | ISC |
+| [`zod@4.6.7`](https://github.com/colinhacks/zod) | MIT |
+| [`zustand@5.0.16`](https://github.com/pmndrs/zustand) | MIT |
 
 KaTeX fonts retain their [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). Shiki grammars retain their [upstream licenses](https://github.com/shikijs/textmate-grammars-themes/blob/main/packages/tm-grammars/NOTICE).
 
@@ -55,16 +100,16 @@ KaTeX fonts retain their [SIL Open Font License 1.1](https://openfontlicense.org
 
 | Package | License |
 | --- | --- |
-| [`@jridgewell/gen-mapping`](https://github.com/jridgewell/sourcemaps) | MIT |
-| [`@types/js-yaml`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
-| [`@types/mdast`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
-| [`@types/node`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
-| [`@types/react`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
-| [`@types/react-dom`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
-| [`@vitejs/plugin-react`](https://github.com/vitejs/vite-plugin-react) | MIT |
-| [`esbuild`](https://github.com/evanw/esbuild) | MIT |
-| [`miniflare`](https://github.com/cloudflare/workers-sdk) | MIT |
-| [`typescript`](https://github.com/microsoft/TypeScript) | Apache-2.0 |
-| [`undici`](https://github.com/nodejs/undici) | MIT |
-| [`vite`](https://github.com/vitejs/vite) | MIT |
-| [`ws`](https://github.com/websockets/ws) | MIT |
+| [`@cloudflare/vite-plugin@2.0.0-beta.v.8`](https://github.com/cloudflare/workers-sdk) | MIT |
+| [`@cloudflare/workers-types@5.20261104.1`](https://github.com/cloudflare/workerd) | MIT OR Apache-2.0 |
+| [`@jridgewell/gen-mapping@0.3.13`](https://github.com/jridgewell/sourcemaps) | MIT |
+| [`@types/node@26.6.6`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
+| [`@types/react-dom@18.3.7`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
+| [`@types/react@18.3.31`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
+| [`@vitejs/plugin-react@6.2.1`](https://github.com/vitejs/vite-plugin-react) | MIT |
+| [`cf@1.0.0-beta.26`](https://github.com/cloudflare/cf) | MIT OR Apache-2.0 |
+| [`esbuild@0.28.2`](https://github.com/evanw/esbuild) | MIT |
+| [`js-yaml@4.3.2`](https://github.com/nodeca/js-yaml) | MIT |
+| [`puppeteer-core@25.16.0`](https://github.com/puppeteer/puppeteer/tree/main/packages/puppeteer-core) | Apache-2.0 |
+| [`typescript@6.0.3`](https://github.com/microsoft/TypeScript) | Apache-2.0 |
+| [`vite@8.3.7`](https://github.com/vitejs/vite) | MIT |

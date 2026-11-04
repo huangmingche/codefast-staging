@@ -1,0 +1,12 @@
+{
+  "name": "@codefast/agent-presets",
+  "license": "MIT",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/*": "./src/*",
+    "./availability": "./src/availability.ts"
+  }
+}

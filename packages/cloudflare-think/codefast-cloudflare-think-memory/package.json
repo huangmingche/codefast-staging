@@ -1,0 +1,29 @@
+{
+  "name": "@codefast/cloudflare-think-memory",
+  "license": "MIT",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/*": "./src/*"
+  },
+  "codefast": {
+    "agent": {
+      "id": "cloudflare:think:memory",
+      "order": 50,
+      "export": "memory"
+    },
+    "reuse": {
+      "mode": "custom",
+      "official": [],
+      "reason": "Think action/tool seam over the agent's durable SQLite fact table."
+    }
+  },
+  "peerDependencies": {
+    "@cloudflare/think": "*",
+    "@codefast/cloudflare-think-core": "workspace:*",
+    "ai": "*",
+    "zod": "*"
+  }
+}

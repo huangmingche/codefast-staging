@@ -1,54 +1,56 @@
-/** Check each checkout against its gitlink and Harness against dsh-source.lock.json. */
+#!/usr/bin/env node
+/** Verify the sole official source is clean and locked to an official release tag. */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { isMain, printResult, readJson, repoRoot } from "../conformance/lib.mjs";
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const lock = JSON.parse(readFileSync(join(repoRoot, "dsh-source.lock.json"), "utf8"));
-const dshDir = join(repoRoot, lock.referencePath);
-const paperPath = ".submodules/deepseek-harness-paper";
-
-function git(cwd, args) {
-  return execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8" }).trim();
-}
-
-function verifySubmodule(path) {
-  const dir = join(repoRoot, path);
-  // Check the index so a deliberately staged submodule upgrade can be tested before commit.
-  const [mode, expected, stage] = git(repoRoot, ["ls-files", "--stage", "--", path]).split(/\s+/);
-  if (mode !== "160000" || stage !== "0") {
-    throw new Error(`dsh-source: ${path}: missing or unmerged gitlink`);
+export function verifyRelease(root) {
+  const failures = [];
+  const lock = readJson(join(root, "dsh-source.lock.json"));
+  if (lock.repository !== "https://github.com/deepseek-ai/deepseek-harness.git") failures.push("lock.repository must identify the official DeepSeek Harness repository");
+  if (lock.referencePath !== ".submodules/deepseek-harness") failures.push("official source must remain at .submodules/deepseek-harness");
+  if (!/^dsh-v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(lock.tag ?? "")) failures.push("lock.tag must name an official dsh-v release, not a branch or arbitrary commit");
+  if (!/^[0-9a-f]{40}$/.test(lock.commit ?? "") || !/^[0-9a-f]{40}$/.test(lock.tree ?? "")) failures.push("lock.commit and lock.tree must be full Git object ids");
+  const submodule = join(root, ".submodules/deepseek-harness");
+  if (!existsSync(join(submodule, ".git"))) failures.push("reference submodule is not initialized (run pnpm dsh:init)");
+  if (failures.length > 0) return { failures, summary: "" };
+  const git = (args) => execFileSync("git", ["-C", submodule, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  try {
+    const head = git(["rev-parse", "HEAD"]);
+    const tree = git(["rev-parse", "HEAD^{tree}"]);
+    if (head !== lock.commit || tree !== lock.tree) failures.push(`submodule HEAD/tree does not match the lock: ${head} (${tree})`);
+    const tagCommit = git(["rev-parse", "--verify", `refs/tags/${lock.tag}^{commit}`]);
+    if (tagCommit !== lock.commit) failures.push(`release tag ${lock.tag} resolves to ${tagCommit}, not the locked commit`);
+    if (git(["status", "--porcelain", "--untracked-files=all"]) !== "") failures.push("reference submodule has local changes or untracked files; official source must remain clean");
+  } catch (error) {
+    failures.push(`cannot verify the pinned Git source/tag: ${String(error.stderr ?? error.message).trim()}`);
   }
-  if (!existsSync(join(dir, ".git"))) {
-    throw new Error(`dsh-source: ${path}: run git submodule update --init --recursive`);
+  return { failures, summary: `.submodules/deepseek-harness matches release ${lock.tag} (${lock.commit.slice(0, 8)}, clean)` };
+}
+
+// Use the index so a staged upgrade is checked against the proposed gitlinks.
+export function verifySource(root) {
+  const { failures, summary } = verifyRelease(root);
+  for (const path of [".submodules/deepseek-harness", ".submodules/deepseek-harness-paper"]) {
+    const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, ...args], {
+      encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+    try {
+      const [mode, expected, stage] = git(root, "ls-files", "--stage", "--", path).split(/\s+/);
+      if (mode !== "160000" || stage !== "0") throw new Error("missing or unmerged gitlink");
+      const dir = join(root, path);
+      if (!existsSync(join(dir, ".git"))) throw new Error("run pnpm dsh:init");
+      const actual = git(dir, "rev-parse", "HEAD");
+      if (actual !== expected) throw new Error(`expected commit ${expected}, found ${actual}`);
+      if (path.endsWith("-paper") && git(dir, "status", "--porcelain", "--untracked-files=all")) {
+        throw new Error("local changes or untracked files");
+      }
+    } catch (error) {
+      failures.push(`${path}: ${error.message}`);
+    }
   }
-  const actual = git(dir, ["rev-parse", "HEAD"]);
-  if (actual !== expected) {
-    throw new Error(`dsh-source: ${path}: expected commit ${expected}, found ${actual}`);
-  }
-  const status = git(dir, ["status", "--porcelain"]);
-  if (status !== "") {
-    throw new Error(`dsh-source: ${path} is dirty:\n${status}`);
-  }
-  return actual;
+  return { failures, summary: summary + "; both submodule pins verified" };
 }
 
-const commit = verifySubmodule(lock.referencePath);
-const paperCommit = verifySubmodule(paperPath);
-const tree = git(dshDir, ["rev-parse", "HEAD^{tree}"]);
-
-if (commit !== lock.commit) {
-  throw new Error(`dsh-source: expected commit ${lock.commit}, found ${commit}`);
-}
-if (tree !== lock.tree) {
-  throw new Error(`dsh-source: expected tree ${lock.tree}, found ${tree}`);
-}
-
-const rootPkg = JSON.parse(readFileSync(join(dshDir, "package.json"), "utf8"));
-if (rootPkg.version !== lock.version) {
-  throw new Error(`dsh-source: expected upstream version ${lock.version}, found ${rootPkg.version}`);
-}
-
-console.log(`dsh-source: ${lock.referencePath} matches dsh-${lock.version} (${commit.slice(0, 8)}, clean)`);
-console.log(`dsh-source: ${paperPath} matches gitlink (${paperCommit.slice(0, 8)}, clean)`);
+if (isMain(import.meta.url)) printResult("dsh-source", verifySource(repoRoot));
