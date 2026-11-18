@@ -11,7 +11,7 @@
     "forkOf": {
       "package": "@deepseek-ai/dsh-api-session-controller",
       "path": "packages/api/session-controller",
-      "commit": "66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db",
+      "commit": "9c2670d3bce5275e0d1610272958121af87787bb",
       "license": "MIT"
     },
     "status": "session-host + worker-http + official session rpc bridge",
@@ -58,7 +58,7 @@
       "sourceEntries": [
         "@deepseek-ai/dsh-client-file-upload/src/http-route.ts"
       ],
-      "sourceReviewCommit": "66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db"
+      "sourceReviewCommit": "9c2670d3bce5275e0d1610272958121af87787bb"
     }
   },
   "peerDependencies": {

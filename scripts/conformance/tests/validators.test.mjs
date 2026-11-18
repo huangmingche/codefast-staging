@@ -24,7 +24,7 @@ function fixture(t) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, typeof value === "string" ? value : JSON.stringify(value));
   };
-  write("dsh-source.lock.json", { repository: "https://github.com/deepseek-ai/deepseek-harness.git", referencePath: ".submodules/deepseek-harness", tag: "dsh-v0.2.2-rc.1", commit, tree: "b".repeat(40) });
+  write("dsh-source.lock.json", { repository: "https://github.com/deepseek-ai/deepseek-harness.git", referencePath: ".submodules/deepseek-harness", tag: "dsh-v0.2.2-rc.5", commit, tree: "b".repeat(40) });
   write(".submodules/deepseek-harness/packages/client/ui-sample/package.json", { name: target, license: "MIT", dsh: { client: { platform: "web" } }, exports: { ".": "./lib/index.js", "./client": "./lib/client.js", "./src/*": "./src/*", "./src/private/*": null } });
   write(".submodules/deepseek-harness/packages/bundle/web-app/cordis.patch.yml", `- insert:\n    - id: sample\n      name: '${target}'\n`);
   write("apps/web/composition.profile.json", { client: [{ name: target, id: "client:sample", origin: "upstream" }] });
@@ -148,6 +148,14 @@ test("reuse gate audits every runtime package even when codefast is absent", (t)
   assert.equal(checkOfficialReuse(f.root).failures.length, 4);
 });
 
+test("reuse candidates and seam targets must still exist after changing the official pin", t => {
+  const f = fixture(t);
+  for (const field of ["official", "for"]) {
+    f.pkg("boot", "@codefast/host", { codefast: { reuse: { ...reuse, [field]: ["@deepseek-ai/dsh-retired"] } } });
+    assert.ok(checkOfficialReuse(f.root).failures.some(message => message.includes(`reuse.${field} names a package absent`)));
+  }
+});
+
 test("reuse gate rejects unknown packages and unexported side-effect imports", (t) => {
   const f = fixture(t);
   const source = f.pkg("client", "@codefast/client-a");
@@ -155,14 +163,30 @@ test("reuse gate rejects unknown packages and unexported side-effect imports", (
   assert.equal(checkOfficialReuse(f.root).failures.length, 2);
 });
 
+test("reuse gate checks app source and skips generated Cloudflare output", (t) => {
+  const f = fixture(t);
+  const source = "apps/web/src/index.ts";
+  const specifier = `${target}/private`;
+  const code = `import "${specifier}";`;
+  f.write(source, code);
+  f.write("apps/web/.cloudflare/output/v0/workers/default/bundle/index.js", code);
+  const failures = checkOfficialReuse(f.root).failures;
+  assert.equal(failures.length, 1);
+  assert.ok(failures[0].includes(`${source}:1: ${specifier} is not exported`), failures[0]);
+});
+
 test("reuse gate requires pin-reviewed source imports and rejects stale reviews", (t) => {
   const f = fixture(t);
+  f.write(".submodules/deepseek-harness/packages/client/ui-sample/src/Component.tsx", "export const Component = () => null;");
   const specifier = `${target}/src/Component.tsx`;
   const source = f.pkg("client", "@codefast/client-a");
   f.write(source, `import { Component } from '${specifier}';`);
   assert.equal(checkOfficialReuse(f.root).failures.length, 2);
   f.pkg("client", "@codefast/client-a", { codefast: { reuse: { ...reuse, sourceEntries: [specifier], sourceReviewCommit: commit } } });
   assert.deepEqual(checkOfficialReuse(f.root).failures, []);
+  f.write(source, `import "${target}/src/Removed.tsx";`);
+  assert.match(checkOfficialReuse(f.root).failures.join("\n"), /missing source export.*Removed/);
+  f.write(source, `import { Component } from '${specifier}';`);
   f.pkg("client", "@codefast/client-a", { codefast: { reuse: { ...reuse, sourceEntries: [specifier], sourceReviewCommit: "c".repeat(40) } } });
   assert.ok(checkOfficialReuse(f.root).failures.some((failure) => failure.includes("sourceReviewCommit")));
 });
@@ -261,7 +285,7 @@ test("source gate validates the release tag target and rejects dirty source", (t
   const path = join(f.root, ".submodules/deepseek-harness");
   const git = (...args) => execFileSync("git", ["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "core.hooksPath=/dev/null", "-C", path, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 10_000 }).trim();
   git("init", "-q"); git("add", "."); git("-c", "user.name=Conformance Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture");
-  git("tag", "dsh-v0.2.2-rc.1");
+  git("tag", "dsh-v0.2.2-rc.5");
   const lock = JSON.parse(readFileSync(join(f.root, "dsh-source.lock.json")));
   lock.commit = git("rev-parse", "HEAD"); lock.tree = git("rev-parse", "HEAD^{tree}");
   f.write("dsh-source.lock.json", lock);

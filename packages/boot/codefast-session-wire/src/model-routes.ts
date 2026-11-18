@@ -26,3 +26,15 @@ export function providerForModelId(model: string): string {
   if (isDeepSeekModelId(model)) return DEEPSEEK_PROVIDER_ID
   return LEGACY_PROVIDER_ID
 }
+
+export const DEEPSEEK_DEFAULT_ENDPOINT = 'https://api.deepseek.com/v1'
+
+/** Credentials are scoped to the HTTPS origin selected by their owner. */
+export function deepseekEndpoint(raw?: unknown): URL {
+  const value = raw === undefined || raw === '' ? DEEPSEEK_DEFAULT_ENDPOINT : raw
+  if (typeof value !== 'string' || !/^https:\/\//iu.test(value)
+    || /[\u0000-\u0020\u007f\\?#]/u.test(value)) throw new Error('A valid HTTPS model endpoint is required.')
+  const url = new URL(value)
+  if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) throw new Error('A valid HTTPS model endpoint is required.')
+  return url
+}

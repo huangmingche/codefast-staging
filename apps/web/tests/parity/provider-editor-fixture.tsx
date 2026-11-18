@@ -1,5 +1,5 @@
 /** Actual official DeepSeek ProviderEditor over an in-memory credential/settings transport. */
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import Schema from '@deepseek-ai/schemastery'
 import { Context } from '@deepseek-ai/cordis'
 import { SettingsSchemaService } from '@deepseek-ai/dsh-client-ui-settings/src/client/schema.ts'
@@ -18,16 +18,18 @@ const defaults = [{ id: 'deepseek-flash', name: 'DeepSeek-V4.1-Flash', contextWi
 
 export function ProviderEditorFixture({ locale }: { locale: 'en' | 'zh' }) {
   const t = (key: keyof typeof en) => (locale === 'zh' ? zh : en)[key] as string
-  const [credential, setCredential] = useState('')
+  const [credentialEndpoint, setCredentialEndpoint] = useState('')
   const [stored, setStored] = useState('')
   const [failures, setFailures] = useState(0)
   const [writes, setWrites] = useState(0)
   const [view, setView] = useState({ ns: 'llm-deepseek', schema: wireSchema, value: { apiKeyEnv: 'DEEPSEEK_OFFICIAL_API_KEY', models: defaults }, base: { models: defaults }, user: {}, autoGenerate: false, applies: 'live' as const, secrets: [], revision: 1 })
   const [editorKey, setEditorKey] = useState(0)
   const operations = useMemo(() => ({
-    storeCredential: async (_ref: string, value: string) => {
+    storeCredential: async (_ref: string, value: string, baseURL?: string) => {
       if (failures > 0) { setFailures(current => current - 1); return 'fixture credential transport failure' }
-      setStored(value); return undefined
+      setCredentialEndpoint(baseURL ?? '')
+      setStored(value)
+      return undefined
     },
     removeCredential: async () => undefined,
     writeSettings: async (_ns: string, ops: readonly { op: 'set' | 'unset'; path: readonly string[]; value?: unknown }[], expectedRevision: number | undefined) => {
@@ -57,6 +59,7 @@ export function ProviderEditorFixture({ locale }: { locale: 'en' | 'zh' }) {
   useEffect(() => { (window as any).__PROVIDER_EDITOR_FIXTURE__ = { stored, writes, failNext: () => setFailures(1) } }, [stored, writes])
   return <div className="provider-editor-fixture" style={{ padding: 24, maxWidth: 720 }}>
     <div data-testid="credential">{stored}</div>
+    <div data-testid="credential-endpoint">{credentialEndpoint}</div>
     <div data-testid="writes">{writes}</div>
     <div data-testid="endpoint">{String(view.user.baseURL ?? '')}</div>
     <div data-testid="catalog">{JSON.stringify(view.user.models ?? [])}</div>

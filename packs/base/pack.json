@@ -261,6 +261,13 @@
         "module": "@codefast/client-permission-availability"
       },
       {
+        "name": "@deepseek-ai/dsh-client-ui-account-notifications",
+        "module": "@deepseek-ai/dsh-client-ui-account-notifications/client",
+        "id": "client:ui-account-notifications",
+        "origin": "upstream",
+        "order": 70
+      },
+      {
         "name": "@deepseek-ai/dsh-client-ui-permission-presets",
         "module": "@deepseek-ai/dsh-client-ui-permission-presets/client",
         "id": "client:ui-permission-presets",
@@ -290,6 +297,13 @@
         "order": 72,
         "replaces": "@deepseek-ai/dsh-client-ui-agent-preset",
         "module": "@codefast/client-agent-preset"
+      },
+      {
+        "name": "@deepseek-ai/dsh-client-ui-agent-team",
+        "module": "@deepseek-ai/dsh-client-ui-agent-team/client",
+        "id": "client:ui-agent-team",
+        "origin": "upstream",
+        "order": 71
       },
       {
         "name": "@deepseek-ai/dsh-client-ui-subagent",
@@ -642,8 +656,8 @@
         "unavailableReason": "Official dsh plugin is present in the roster but not started by this deployment."
       },
       {
-        "name": "@deepseek-ai/dsh-experimental-client-ui-agent-team",
-        "id": "client:official:client-ui-agent-team",
+        "name": "@deepseek-ai/dsh-deepseek-chat-import",
+        "id": "client:official:deepseek-chat-import",
         "origin": "upstream",
         "order": 1011,
         "disabled": true,

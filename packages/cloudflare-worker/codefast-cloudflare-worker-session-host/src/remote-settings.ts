@@ -1,3 +1,4 @@
+import { DEEPSEEK_DEFAULT_ENDPOINT } from "../../../boot/codefast-session-wire/src/model-routes.ts";
 /**
  * Official `settings` Remote bridge over the durable Host settings document.
  *
@@ -49,7 +50,8 @@ const DEEPSEEK_SCHEMA: SchemaEnvelope = {
   type: "object",
   dict: {
     apiKeyEnv: { type: "string", meta: { default: "DEEPSEEK_OFFICIAL_API_KEY", role: "credential-ref", volatile: true } },
-    baseURL: { type: "string", meta: { default: "https://api.deepseek.com/v1" } },
+    baseURL: { type: "string", meta: { default: DEEPSEEK_DEFAULT_ENDPOINT } },
+    retryPolicy: { type: "union", list: [], meta: {} },
     models: { type: "list", inner: DEEPSEEK_MODEL_SCHEMA, meta: { default: DEPLOYMENT_MODELS.map(model => ({ id: model.id, name: model.label, contextWindow: model.contextWindow })) } },
   },
   meta: { default: {} },
@@ -79,7 +81,7 @@ const KNOWN_SCHEMAS: Readonly<Record<string, SchemaEnvelope>> = {
 const DEFAULT_VALUES: Readonly<Record<string, JsonRecord>> = {
   permission: { defaultPreset: DEFAULT_PERMISSION_PRESET },
   "ui-settings-general": {},
-  "llm-deepseek": { apiKeyEnv: "DEEPSEEK_OFFICIAL_API_KEY", baseURL: "https://api.deepseek.com/v1", models: DEPLOYMENT_MODELS.map(model => ({ id: model.id, name: model.label, contextWindow: model.contextWindow })) },
+  "llm-deepseek": { apiKeyEnv: "DEEPSEEK_OFFICIAL_API_KEY", baseURL: DEEPSEEK_DEFAULT_ENDPOINT, models: DEPLOYMENT_MODELS.map(model => ({ id: model.id, name: model.label, contextWindow: model.contextWindow })) },
   "llm-cloudflare-gateway": {},
   "ui-settings": { enabled: true },
   locale: {},
@@ -118,7 +120,8 @@ export function settingsViewsFromSnapshot(snapshot: { readonly revision?: unknow
       const base = DEFAULT_VALUES[ns] ?? {};
       const stored = values[ns] ?? {};
       const visibleBase = base;
-      const visibleStored = stored;
+      const visibleStored = { ...stored };
+      if (ns === 'llm-deepseek') delete visibleStored.retryPolicy;
       return {
         ns,
         autoGenerate: false,

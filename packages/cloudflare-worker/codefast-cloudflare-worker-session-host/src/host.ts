@@ -1,3 +1,4 @@
+import type { WorkspaceFileSearchRequest } from "@deepseek-ai/dsh-api-workspace-files/types";
 import { firstCronOccurrence, officialCron } from './schedule-cron.ts';
 import { FIXED_AGENT_PRESET_ID } from "../../../boot/codefast-agent-presets/src/index.ts";
 import { prepareFork } from './fork-seed.ts';
@@ -15,7 +16,7 @@ import { countExecutionSteps, withExecutionStatistics, type ExecutionStatistics 
 import type { SessionListRow, SessionModelOption } from "./contract.ts";
 import { SettingsStore, type SettingsOperation } from "./settings-store.ts";
 import { DEPLOYMENT_MODELS } from "./model-catalog.ts";
-import { bareModelId, deepseekModelId, isDeepSeekModelId, isExplicitModelId, providerForModelId } from "../../../boot/codefast-session-wire/src/model-routes.ts";
+import { bareModelId, deepseekEndpoint, deepseekModelId, isDeepSeekModelId, isExplicitModelId, providerForModelId } from "../../../boot/codefast-session-wire/src/model-routes.ts";
 import { assertSettingsPatchSupported, assertSettingsWriteSupported } from "./settings-write-policy.ts";
 import { CredentialStore, type CredentialInfo } from "./credential-store.ts";
 import { ScheduleInputError, ScheduleStore, type ScheduleEntry, type ScheduleRecordLike, type ScheduleTargetLike } from "./schedule-store.ts";
@@ -373,6 +374,19 @@ export class SessionHost implements SessionHostReadContract {
     return { ...raw, ...deriveSessionProjections(raw, state), ...(snapshot === undefined ? {} : { _codefastProjectionRevision: snapshot.revision }) };
   }
 
+  /** Read one page inside this owner Host, using the same values and revision as a single-session read. */
+  async controlProjectionPage(after?: string) {
+    const limit = DEFAULT_PAGE_SIZE + 1;
+    const ids = this.storage.listSessionIdsAfter !== undefined
+      ? await this.storage.listSessionIdsAfter(after, limit)
+      : (await this.storage.listSessions()).map(row => row.sessionId).filter(id => after === undefined || id > after).sort().slice(0, limit);
+    const page = ids.slice(0, DEFAULT_PAGE_SIZE);
+    const items = await Promise.all(page.map(async sessionId => ({
+      sessionId, projections: await this.projections({ sessionId }),
+    })));
+    return { items, ...(ids.length > page.length ? { cursor: page[page.length - 1]! } : {}) };
+  }
+
   private async permissions(): Promise<PermissionStore> {
     if (this.permissionStore === undefined) throw new SessionRpcFault('gateway/endpoint-unavailable', 'Session permission runtime unavailable');
     return this.permissionStore();
@@ -683,6 +697,7 @@ export class SessionHost implements SessionHostReadContract {
   async prompt(input: {
     sessionId: string;
     text: string;
+    continuation?: boolean;
     requestId?: string;
     attachments?: readonly SessionHostAttachmentRef[];
     receiptIds?: readonly string[];
@@ -692,6 +707,13 @@ export class SessionHost implements SessionHostReadContract {
     const previous = (await this.storage.listSubmissions(input.sessionId)).find((submission) => submission.requestId === requestId);
     if (previous !== undefined) return { requestId, submissionId: previous.submissionId };
     if (record.archived) throw new SessionRpcFault("session/archived", "Session is archived", { sessionId: input.sessionId });
+    if (input.continuation) {
+      // Think stores a terminal error string, without the typed assistant
+      // attempt and failure code required by the official retry projection.
+      throw new SessionRpcFault("session/agent-busy", "generation continuation is unavailable", {
+        reason: "NO_CONTINUABLE_FAILURE_OR_PENDING_INPUT",
+      });
+    }
     const text = input.text.trim();
     if (text === "" && (input.attachments?.length ?? 0) === 0 && (input.receiptIds?.length ?? 0) === 0) {
       throw new Error("prompt must contain text or an attachment");
@@ -1155,6 +1177,11 @@ export class SessionHost implements SessionHostReadContract {
     return store.list(scope, input.path);
   }
 
+  async workspaceFileSearch(sessionId: string, request: WorkspaceFileSearchRequest) {
+    const { store, scope } = await this.workspaceFileContext(sessionId);
+    return store.search(scope, request);
+  }
+
   /** Report one workspace file's identity, version, and byte size. */
   async workspaceFileStat(input: { sessionId: string; path: string }): Promise<WorkspaceFileStat> {
     const { store, scope } = await this.workspaceFileContext(input.sessionId);
@@ -1311,13 +1338,13 @@ export class SessionHost implements SessionHostReadContract {
   /** Describe encrypted credential references without returning values. */
   async credentialsDescribe(input: { refs: readonly string[] }): Promise<{ readonly writable: boolean; readonly entries: Readonly<Record<string, CredentialInfo>> }> {
     if (this.credentials === undefined) return { writable: false, entries: Object.fromEntries(input.refs.map((ref) => [ref, { configured: false, writable: false }])) };
-    return { writable: this.credentials.writable, entries: this.credentials.describe(input.refs) };
+    return { writable: this.credentials.writable, entries: this.credentials.describe(input.refs, this.settings?.read().values["llm-deepseek"]?.baseURL) };
   }
 
   /** Encrypt and store one credential value. */
-  async credentialsSet(input: { ref: string; value: string }): Promise<void> {
+  async credentialsSet(input: { ref: string; value: string; baseURL?: string }): Promise<void> {
     if (this.credentials === undefined) throw new Error("credential storage is not configured");
-    await this.credentials.set(input.ref, input.value);
+    await this.credentials.set(input.ref, input.value, input.baseURL);
   }
 
   /** Remove one stored credential. */
@@ -1328,16 +1355,20 @@ export class SessionHost implements SessionHostReadContract {
 
   /** Interrogate the DeepSeek endpoint with a stored or supplied BYOK key. */
   async llmDiscoverModels(input: { settingsNs: string; apiKey?: string; baseURL?: string }): Promise<{ models: Array<{ id: string; name?: string }> }> {
+    if (input.settingsNs !== "llm-deepseek") throw new Error("Model discovery is unavailable for this provider.");
+    const settings = this.settings?.read().values["llm-deepseek"];
+    const endpoint = deepseekEndpoint(input.baseURL ?? settings?.baseURL);
+    const ref = typeof settings?.apiKeyEnv === "string" && settings.apiKeyEnv.trim() !== "" ? settings.apiKeyEnv : "DEEPSEEK_OFFICIAL_API_KEY";
     const credential = input.apiKey !== undefined && input.apiKey !== ""
       ? input.apiKey
-      : this.credentials === undefined ? undefined : await this.credentials.get("DEEPSEEK_OFFICIAL_API_KEY").catch(() => undefined);
+      : this.credentials === undefined ? undefined : await this.credentials.get(ref, endpoint.href).catch(() => undefined);
     if (credential === undefined || credential === "") {
       const error = new Error("no DeepSeek API key is configured") as Error & { code?: string };
       error.code = "llm/model-discovery-rejected";
       throw error;
     }
-    const base = (input.baseURL === undefined || input.baseURL === "" ? "https://api.deepseek.com/v1" : input.baseURL).replace(/\/+$/, "");
-    const response = await fetch(`${base}/models`, { headers: { authorization: `Bearer ${credential}`, accept: "application/json" } });
+    const base = endpoint.href.replace(/\/+$/u, "");
+    const response = await fetch(`${base}/models`, { redirect: "error", headers: { authorization: `Bearer ${credential}`, accept: "application/json" } });
     if (!response.ok) {
       const error = new Error(`DeepSeek model listing refused with HTTP ${response.status}`) as Error & { code?: string };
       error.code = "llm/model-discovery-rejected";

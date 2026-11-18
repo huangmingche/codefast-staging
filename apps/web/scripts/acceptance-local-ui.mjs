@@ -218,7 +218,13 @@ try {
       if (manifest.dsh?.client === undefined || (manifest.dsh.client.platform && manifest.dsh.client.platform !== "web")) continue;
       assert.ok(inventory.some(entry => entry.moduleName === name), `official inventory absent: ${name}`);
     }
-    for (const name of ['@deepseek-ai/dsh-api-remote-access', '@deepseek-ai/dsh-typert-registry']) {
+    const importer = inventory.find(row => row.moduleName === '@deepseek-ai/dsh-deepseek-chat-import');
+    assert.equal(importer?.enabled, false, 'the optional import Host is unavailable');
+    assert.equal(importer?.fiberPhase, null);
+    for (const name of [
+      '@deepseek-ai/dsh-api-remote-access', '@deepseek-ai/dsh-typert-registry',
+      '@deepseek-ai/dsh-client-ui-account-notifications', '@deepseek-ai/dsh-client-ui-agent-team',
+    ]) {
       const entry = inventory.find(row => row.moduleName === name);
       assert.equal(entry?.origin, 'upstream', `${name} uses the unchanged official composition entry`);
       assert.equal(entry?.enabled, true);

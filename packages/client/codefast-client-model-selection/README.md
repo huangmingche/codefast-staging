@@ -2,7 +2,7 @@
 
 [中文](README.zh.md) · English
 
-Forked from the pinned `@deepseek-ai/dsh-client-ui-model-selection` submodule at commit `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db`; `LICENSE` preserves the original MIT notice. The official UI has no per-model unavailable state, so this fork retains the complete menu and interactions while adapting the Host catalog's `unavailable` / `unavailableReason` fields. All eight translations of `error.sessionInUse` use lowercase `dsh`.
+Forked from the pinned `@deepseek-ai/dsh-client-ui-model-selection` submodule at commit `9c2670d3bce5275e0d1610272958121af87787bb`; `LICENSE` preserves the original MIT notice. The official UI has no per-model unavailable state, so this fork retains the complete menu and interactions while adapting the Host catalog's `unavailable` / `unavailableReason` fields. All eight translations of `error.sessionInUse` use lowercase `dsh`.
 
 Unavailable models remain visible and disabled. Pointer, Enter/Tab and final effort selection recheck the latest catalog. Shared `ModelDirectory.select` also rejects `/model`, stale and unknown choices with `session/model-unavailable` before any selection RPC. `routable` excludes unavailable models. `/model` passes localized reasons to the tracked `@codefast/client-commands` official popup fork as disabled rows.
 

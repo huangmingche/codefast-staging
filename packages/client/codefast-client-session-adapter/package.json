@@ -63,6 +63,8 @@
         "@deepseek-ai/dsh-client-ui-directory-picker-browse",
         "@deepseek-ai/dsh-client-ui-agent-preset",
         "@deepseek-ai/dsh-client-ui-settings-account",
+        "@deepseek-ai/dsh-client-ui-account-notifications",
+        "@deepseek-ai/dsh-client-ui-settings-web-search",
         "@deepseek-ai/dsh-client-file-upload",
         "@deepseek-ai/dsh-api-gateway",
         "@deepseek-ai/dsh-typert-registry"
@@ -73,8 +75,10 @@
         "@deepseek-ai/dsh-client-ui-message-feedback/src/client/controller.ts",
         "@deepseek-ai/dsh-client-ui-approval/src/client/contract/slots.ts"
       ],
-      "sourceReviewCommit": "66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db",
+      "sourceReviewCommit": "9c2670d3bce5275e0d1610272958121af87787bb",
       "gaps": [
+        "Local accounts have no DeepSeek Platform notification credentials. The official launcher receives account lifecycle events and an empty notification response.",
+        "The Workers Host has no web provider registry. web/listProviders reports gateway/endpoint-unavailable.",
         "The real authenticated owner Host follows the official owner baseline contract. Shared non-owner Peer identities, policy grants and policy mutation are not implemented or advertised. RemoteAccess controls service access, separately from agent tool permission presets. The unchanged Gateway is an isolated internal dependency of this seam while existing handwritten Host namespaces migrate; the original global Gateway composition row remains disabled.",
         "Owner-scoped durable SSE invalidations refresh official settings, schedule and credential consumers across tabs. Initial/reconnect baselines close the read/subscribe race; notifications carry only revision/topics, never private values.",
         "Plugin management exposes real read-only client composition inventory, including disabled originals and observed fiber states. Dynamic package installation, removal and switching are unavailable; no Worker/Think inventory is fabricated.",
@@ -93,7 +97,7 @@
         "@deepseek-ai/dsh-web-app/presets/minimal.patch.yml",
         "@deepseek-ai/dsh-web-app/presets/cordis.patch.yml"
       ],
-      "declarationSourceCommit": "66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db"
+      "declarationSourceCommit": "9c2670d3bce5275e0d1610272958121af87787bb"
     }
   }
 }

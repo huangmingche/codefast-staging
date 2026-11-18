@@ -43,6 +43,7 @@ try {
     const enabled = await page.evaluate(label => [...document.querySelectorAll('.provider-editor-fixture button')].some(button => button.textContent.trim() === label && !button.disabled), applyLabel)
     assert.equal(enabled, true, `${locale}: failed save releases busy for retry`)
     await clickApply()
+    await page.waitForFunction(() => document.querySelector('[data-testid="credential"]')?.textContent === 'fake-deepseek-key-2')
     // Real settings operations: custom endpoint and catalog persist across remount.
     await page.evaluate(label => { const item = [...document.querySelectorAll('.provider-editor-fixture summary')].find(entry => entry.textContent.trim() === label); item?.click(); item?.parentElement?.setAttribute('open', '') }, locale === 'zh' ? '自定义设置' : 'Customized settings')
     const baseLabel = locale === 'zh' ? 'API 地址' : 'Base URL'
@@ -57,9 +58,17 @@ try {
     }, modelIdLabel)
     assert.equal(modelInput, true, `${locale}: model id input present`)
     await page.keyboard.type('custom-model')
+    const reenterKey = locale === 'zh' ? '请重新输入 API 密钥以授权该地址。' : 'Re-enter the API key to authorize this endpoint.'
+    await page.waitForFunction(text => document.querySelector('.provider-editor-fixture')?.textContent.includes(text), {}, reenterKey)
+    await clickApply()
+    assert.equal(await page.$eval('[data-testid="endpoint"]', node => node.textContent), '', `${locale}: switching origins requires a new key`)
+    assert.equal(await page.$eval('[data-testid="credential"]', node => node.textContent), 'fake-deepseek-key-2')
+    await page.type('input[type="password"]', 'fake-owner-key')
     await clickApply()
     await page.waitForFunction(() => document.querySelector('[data-testid="endpoint"]')?.textContent === 'https://owner.example/v1')
     assert.match(await page.$eval('[data-testid="catalog"]', element => element.textContent ?? ''), /custom-model/, `${locale}: custom model persisted`)
+    await page.waitForFunction(() => document.querySelector('[data-testid="credential"]')?.textContent === 'fake-owner-key')
+    assert.equal(await page.$eval('[data-testid="credential-endpoint"]', node => node.textContent), 'https://owner.example/v1')
     await page.click('[data-testid="remount"]')
     await page.evaluate(label => { const item = [...document.querySelectorAll('.provider-editor-fixture summary')].find(entry => entry.textContent.trim() === label); if (item?.parentElement?.hasAttribute('open') === false) item.click(); item?.parentElement?.setAttribute('open', '') }, locale === 'zh' ? '自定义设置' : 'Customized settings')
     await page.waitForFunction(label => document.querySelector(`input[aria-label=${JSON.stringify(label)}]`)?.value === 'https://owner.example/v1', {}, baseLabel)
@@ -68,7 +77,7 @@ try {
     assert.deepEqual(errors, [])
     await page.close()
   }
-  await writeFile(resolve(output, 'report.json'), JSON.stringify({ ok: true, scope: 'actual official DeepSeek ProviderEditor, fake credential transport: save, blank keeps key, failure releases busy and retries', shots }, null, 2))
+  await writeFile(resolve(output, 'report.json'), JSON.stringify({ ok: true, scope: 'actual official DeepSeek ProviderEditor, fake credential transport: save, blank keeps key, failed saves retry, new origins require a key, endpoint and catalog persist', shots }, null, 2))
   console.log(JSON.stringify({ ok: true, screenshots: shots }))
 } finally {
   await browser?.close().catch(() => undefined)

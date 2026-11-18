@@ -140,6 +140,8 @@ export interface SessionHostStorage {
   /** Repair only a completed input's stale tool parts from trusted Agent evidence. */
   repairCompletedToolResults?(sessionId: string, messages: readonly { id: string; role: string; parts: readonly unknown[] }[]): Promise<number>;
   listSessions(): Promise<readonly SessionRecord[]>;
+  /** Session ids in stable primary-key order for bounded control projection reads. */
+  listSessionIdsAfter?(after: string | undefined, limit: number): Promise<readonly string[]>;
   getSession(sessionId: string): Promise<SessionRecord | undefined>;
   putSession(record: SessionRecord): Promise<void>;
   pageMessages(

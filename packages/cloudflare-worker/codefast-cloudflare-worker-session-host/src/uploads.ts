@@ -151,8 +151,9 @@ export class UploadStore {
     const row = this.resolve(sessionId, receiptId);
     if (row.request_id === null) throw uploadError("File is not admitted to a prompt", "FILE_NOT_ADMITTED");
     if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 64 * 1024) throw uploadError("Invalid file read range", "INVALID_RANGE");
-    const object = await this.bucket?.get(row.object_key);
-    if (!object) throw uploadError("Attachment object is unavailable", "ATTACHMENT_READ_FAILED");
+    if (!this.bucket) throw uploadError("Attachment storage is unavailable", "STORAGE_UNAVAILABLE");
+    const object = await this.bucket.get(row.object_key);
+    if (!object) throw uploadError("The admitted attachment object no longer exists", "ATTACHMENT_NOT_FOUND");
     const data = new Uint8Array(await object.arrayBuffer());
     const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", data))].map(value => value.toString(16).padStart(2, "0")).join("");
     if (data.byteLength !== row.bytes || `sha256:${digest}` !== row.attachment_id) throw uploadError("Attachment integrity check failed", "ATTACHMENT_READ_FAILED");

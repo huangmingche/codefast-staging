@@ -1,7 +1,7 @@
 {
   "name": "@codefast/web",
   "license": "MIT",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -99,6 +99,9 @@
       ],
       "reason": "App entry only boots generated composition; source entry imports below belong to the local rendered comparison fixture and load pinned official reference components unchanged. The build-only preset declaration extractor reuses the pinned official definitionComposition projection from that source entry instead of reimplementing enabled/conditional/group semantics; the runtime bundle does not import it.",
       "sourceEntries": [
+        "@deepseek-ai/dsh-client-ui-conversation/src/client/input/file-intake.ts",
+        "@deepseek-ai/dsh-client-ui-agent-team/src/client/TeamModeToggle.tsx",
+        "@deepseek-ai/dsh-client-ui-agent-team/src/client/locales.ts",
         "@deepseek-ai/dsh-api-remote-access/src/client/mount.ts",
         "@deepseek-ai/dsh-api-session-controller/src/client/sessions/service.ts",
         "@deepseek-ai/dsh-client-connection/src/client/rpc.ts",
@@ -130,6 +133,8 @@
         "@deepseek-ai/dsh-client-ui-plugin-manager/src/client/manager-store.ts",
         "@deepseek-ai/dsh-client-ui-renderer/src/client/bind.ts",
         "@deepseek-ai/dsh-client-ui-schedule/src/client/TaskManagerPage.tsx",
+        "@deepseek-ai/dsh-client-ui-account-notifications/src/client/AccountNotifications.tsx",
+        "@deepseek-ai/dsh-client-ui-account-notifications/src/client/locales.ts",
         "@deepseek-ai/dsh-client-ui-settings-account/src/client/AccountMenu.tsx",
         "@deepseek-ai/dsh-client-ui-settings-account/src/client/AccountSection.tsx",
         "@deepseek-ai/dsh-client-ui-settings-account/src/client/locales.ts",
@@ -150,7 +155,7 @@
         "@deepseek-ai/dsh-client-ui-settings-models/src/client/ModelsSection.tsx",
         "@deepseek-ai/dsh-client-ui-settings-models/src/client/locales.ts"
       ],
-      "sourceReviewCommit": "66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db"
+      "sourceReviewCommit": "9c2670d3bce5275e0d1610272958121af87787bb"
     }
   },
   "packageManager": "pnpm@12.16.1",

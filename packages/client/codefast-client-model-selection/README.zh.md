@@ -2,7 +2,7 @@
 
 中文 · [English](README.md)
 
-源于固定子模块 `@deepseek-ai/dsh-client-ui-model-selection`，提交 `66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db`；MIT 原始许可证见 `LICENSE`。官方界面无逐模型不可用状态，因此保留完整官方菜单和交互，适配 Host 目录的 `unavailable` / `unavailableReason`。八种语言的 `error.sessionInUse` 提示均使用小写简称 `dsh`。
+源于固定子模块 `@deepseek-ai/dsh-client-ui-model-selection`，提交 `9c2670d3bce5275e0d1610272958121af87787bb`；MIT 原始许可证见 `LICENSE`。官方界面无逐模型不可用状态，因此保留完整官方菜单和交互，适配 Host 目录的 `unavailable` / `unavailableReason`。八种语言的 `error.sessionInUse` 提示均使用小写简称 `dsh`。
 
 不可用模型保留可见并禁用。菜单的鼠标、Enter/Tab 和最终 effort 提交均校验最新目录；共享 `ModelDirectory.select` 还阻断 `/model`、过期选项及未知模型，返回 `session/model-unavailable`，不发出选择 RPC。`routable` 排除不可用模型。`/model` 选项将本地化不可用原因交给 `@codefast/client-commands` 的官方命令弹窗 fork，以禁用行显示。
 

@@ -212,6 +212,13 @@
       "order": 69
     },
     {
+      "name": "@deepseek-ai/dsh-client-ui-account-notifications",
+      "module": "@deepseek-ai/dsh-client-ui-account-notifications/client",
+      "id": "client:ui-account-notifications",
+      "origin": "upstream",
+      "order": 70
+    },
+    {
       "name": "@deepseek-ai/dsh-client-ui-permission-presets",
       "module": "@deepseek-ai/dsh-client-ui-permission-presets/client",
       "id": "client:ui-permission-presets",
@@ -226,6 +233,13 @@
       "order": 71,
       "disabled": true,
       "unavailableReason": "Replaced by the complete marked fork @codefast/client-agent-preset: official roster/declarations with Host availability only."
+    },
+    {
+      "name": "@deepseek-ai/dsh-client-ui-agent-team",
+      "module": "@deepseek-ai/dsh-client-ui-agent-team/client",
+      "id": "client:ui-agent-team",
+      "origin": "upstream",
+      "order": 71
     },
     {
       "name": "@deepseek-ai/dsh-client-ui-subagent",

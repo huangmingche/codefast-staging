@@ -1,6 +1,8 @@
 /** Unchanged official account surfaces over a local identity without Platform billing. */
 import React, { useMemo } from "react";
 import { AccountSection } from "@deepseek-ai/dsh-client-ui-settings-account/src/client/AccountSection.tsx";
+import { AccountNotifications, type AccountNotificationsProps } from "@deepseek-ai/dsh-client-ui-account-notifications/src/client/AccountNotifications.tsx";
+import * as notificationCopy from "@deepseek-ai/dsh-client-ui-account-notifications/src/client/locales.ts";
 import { AccountMenu } from "@deepseek-ai/dsh-client-ui-settings-account/src/client/AccountMenu.tsx";
 import * as accountCopy from "@deepseek-ai/dsh-client-ui-settings-account/src/client/locales.ts";
 import { apply as availabilityApply } from "../../../../packages/client/codefast-client-account-availability/src/client/index.tsx";
@@ -16,7 +18,12 @@ export function AccountFixture({ locale, adapted, state }: { locale: "en" | "zh"
       avatarFailed: () => {}, openPlatformPage: () => { calls.push("billing/open"); return () => {}; },
       start: async () => { calls.push("account/signIn"); }, cancel: async () => {}, signOut: async () => { calls.push("account/signOut"); },
       hasRunningAccountTasks: async () => false, refreshAccount: async () => {},
-      contactUs: () => calls.push("contact"), showLogin: () => {}, setOnboarding: () => {}, bonusNoticeShown: () => {}, bonusNoticeDismissed: () => {},
+      contactUs: () => calls.push("contact"), showLogin: () => {}, setOnboarding: () => {}, renderSlot: (name: string, owner: Pick<AccountNotificationsProps, "active" | "openAccount">) => {
+        if (name !== "settings.launcher.notifications") throw new Error(`Unexpected account slot: ${name}`);
+        (window as any).__ACCOUNT_PARITY__.notificationActive = owner.active;
+        return <AccountNotifications {...owner} useNotices={select => select([])}
+          shown={() => {}} ctaClicked={() => {}} dismiss={() => {}} t={key => notificationCopy[locale][key]} />;
+      },
       wide: true, settingsOpen: false, openSettings: () => calls.push("settings/open"), openOnboarding: () => {},
     };
     const registrations: any[] = [{ component: AccountSection, options: { name: "settings.section", id: "account" }, inject: () => { const { t: _rendererLocale, ...operations } = props; return operations; } }];

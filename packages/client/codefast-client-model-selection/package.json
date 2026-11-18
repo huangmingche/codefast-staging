@@ -36,18 +36,24 @@
     "forkOf": {
       "package": "@deepseek-ai/dsh-client-ui-model-selection",
       "path": "packages/client/ui-model-selection",
-      "commit": "66491b05e3f05ad35bcdd4f6cd7ed26041d9e3db",
+      "commit": "9c2670d3bce5275e0d1610272958121af87787bb",
       "license": "MIT"
     },
     "reuse": {
       "mode": "fork",
       "official": [
-        "@deepseek-ai/dsh-client-ui-model-selection"
+        "@deepseek-ai/dsh-client-ui-model-selection",
+        "@deepseek-ai/dsh-client-ui-agent-team"
       ],
       "reason": "The session-in-use message uses lowercase dsh in all eight languages. The official selector has no per-model unavailable state. The complete pinned browser fork preserves the Model / Effort menu, search, projections and provider ordering, adds visible disabled deployment capabilities, and rechecks the latest catalog at the shared composer and /model submission boundary. The command popup receives disabled/disabledReason through the separately tracked ui-commands compatibility fork. The existing official Effort row follows the Host catalog: off/low/high/max are selectable when execution supports them, while unavailable providers remain visible and disabled with eight-language explanations. The shared directory rechecks current capabilities before RPC.",
       "gaps": [
-        "The official selector is extended with explicit per-model and per-reasoning availability metadata. Unsupported provider capabilities remain visible and disabled; supported effort selection preserves the original official interaction."
-      ]
+        "The official selector is extended with explicit per-model and per-reasoning availability metadata. Unsupported provider capabilities remain visible and disabled; supported effort selection preserves the original official interaction.",
+        "The Workers Host has no Agent Team service. Use the official Team Mode control with a localized disabled reason on primary sessions."
+      ],
+      "sourceEntries": [
+        "@deepseek-ai/dsh-client-ui-agent-team/src/client/TeamModeToggle.tsx"
+      ],
+      "sourceReviewCommit": "9c2670d3bce5275e0d1610272958121af87787bb"
     }
   },
   "license": "MIT"

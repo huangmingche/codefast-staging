@@ -29,8 +29,7 @@ let runs = 0;
 const agent = {
   async ensureHistory(_seed: unknown[]) {},
   async setModel() {},
-  async setUserCredential(value: string | null) { credentialsSeen.push(value) },
-  async setDeepSeekBaseURL(value: string | null) { baseURLsSeen.push(value) },
+  async setUserCredential(value: string | null, baseURL?: string) { credentialsSeen.push(value); baseURLsSeen.push(baseURL ?? null) },
   async freezeExecutionModel(requestId: string, model: string) { return { model: ledger.freezeModel(requestId, model)?.model ?? model } },
   async uploadAttachment() { return { id: "a" } },
   async admitInput(input: { requestId: string; executionConfig?: { model: string } }) { runs += 1; if (input.executionConfig !== undefined) admittedModels.push(input.executionConfig.model); return { submissionId: input.requestId, status: "completed" } },
@@ -129,9 +128,11 @@ assert.deepEqual(credentialsSeen.slice(-1), [null]);
 // custom catalog model reach the direct provider and owner credential.
 owner = new SessionHostObject(state, { DshAgent: {} as never, CREDENTIALS_KEY: secret } as never);
 assert.equal((await call("settingsUpdate", { ns: "llm-deepseek", patch: { baseURL: "https://owner.example/v1", models: [{ id: "owner-model", name: "Owner Model", contextWindow: 123 }] } })).status, 200);
+assert.equal((await (await call("modelAccess", {})).json()).result.ownerKeyConfigured, false, "the previous origin's credential is unavailable");
+assert.equal((await call("credentialsSet", { ref: "DEEPSEEK_OFFICIAL_API_KEY", value: "new-origin-key", baseURL: "https://owner.example/v1" })).status, 200);
 const ownerSubmission = await submit("owner", "deepseek-official/owner-model");
 assert.equal((await claim("owner", ownerSubmission)).status, 200);
-assert.equal(credentialsSeen.at(-1), "owner-private-value");
+assert.equal(credentialsSeen.at(-1), "new-origin-key");
 assert.equal(baseURLsSeen.at(-1), "https://owner.example/v1");
 // Explicitly empty owner directory: no valid default, no claim execution.
 owner = new SessionHostObject(state, { DshAgent: {} as never, CREDENTIALS_KEY: secret } as never);
