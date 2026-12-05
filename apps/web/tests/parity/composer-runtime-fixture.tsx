@@ -37,6 +37,8 @@ export function ComposerRuntimeFixture({ locale }: { locale: "en" | "zh" }) {
     ...setup.hooks, t, sessionId: "composer-runtime", variant: "composer", occurrence: "main", registerFileIntake: setup.fileIntake, keyboard: setup.input,
     inputActions: setup.input.actions, useAccess: () => true, resolveDraftAttachments: () => [],
     useProjection: (_key: string, select?: (value: undefined) => unknown) => select ? select(undefined) : undefined,
+    useMobile: () => false, useDocumentPortal: () => React.Fragment,
+    renderSlotChain: (_name: string, _owner: unknown, options: any) => options.fallback,
     renderSlot: () => null, toggleCommandMenu: () => {},
   } as any} /></section>;
 }

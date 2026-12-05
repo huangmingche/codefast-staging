@@ -27,6 +27,7 @@
     "@deepseek-ai/dsh-client-connection": "*",
     "zod": "*",
     "@codefast/client-feedback-availability": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-session-status": "*",
     "@deepseek-ai/dsh-client-ui-message-feedback": "*",
     "@deepseek-ai/dsh-plugin-manager": "*",
     "@codefast/plugin-loader-static": "workspace:*",
@@ -58,6 +59,7 @@
         "@deepseek-ai/dsh-api-remote-access",
         "@deepseek-ai/dsh-api-settings-controller",
         "@deepseek-ai/dsh-client-ui-schedule",
+        "@deepseek-ai/dsh-client-ui-session-status",
         "@deepseek-ai/dsh-client-ui-message-feedback",
         "@deepseek-ai/dsh-client-ui-plugin-manager",
         "@deepseek-ai/dsh-client-ui-directory-picker-browse",
@@ -67,16 +69,19 @@
         "@deepseek-ai/dsh-client-ui-settings-web-search",
         "@deepseek-ai/dsh-client-file-upload",
         "@deepseek-ai/dsh-api-gateway",
-        "@deepseek-ai/dsh-typert-registry"
+        "@deepseek-ai/dsh-typert-registry",
+        "@deepseek-ai/dsh-client-ui-open-in-app"
       ],
       "reason": "Workers supplies owner-scoped Host services to unchanged official client plugins. Unchanged official remote-access and Typert registry plugins are active composition rows. An internal isolated unchanged Gateway instance uses the real shared Connection as its sole answering/generation owner, supplies generated $mount, codecs, namespace registration and caller-fiber withdrawal, and is not represented as the globally active original Gateway row. The adapter is a Cordis Remote facade retaining the existing Host namespaces; it contains no copied Gateway implementation or local access snapshot. Official Typert generation emits the declared /remote runtime into ignored artifacts from the pinned source. The production resolver supplies its third-party dependencies from the existing app installation with browser/import conditions preserved; generated code is neither rewritten nor externalized. The authenticated Host remoteAccess/follow supplies a verified owner baseline; no non-owner grants are fabricated. $stream directly reuses the stable exported official RemoteStream; only physical carrier failures are translated to RemoteStreamCarrierError, while protocol/business failures remain terminal and legacy fallback requires genuine endpoint-unavailable. Official Connection RPC carries settings and schedule arguments unchanged. The unchanged permission UI uses enforced per-session Host permissions and durable official commands. Approval follows the real PendingApproval UI waterfall with Session scopes, AbortSignal and a single active fetch; only explicit user decisions reach the Host, exceptions never auto-reject and invalidation-driven retry preserves the same decision. Feedback contract tests and PendingApproval lifecycle tests use the pinned exported official implementations. Stable entries do not export the RPC helper or those test components; sourceEntries are reviewed at the pinned commit. Other Host compatibility boundaries are enumerated below.",
       "sourceEntries": [
+        "@deepseek-ai/dsh-client-ui-session-status/src/feed.ts",
         "@deepseek-ai/dsh-client-connection/src/client/rpc.ts",
         "@deepseek-ai/dsh-client-ui-message-feedback/src/client/controller.ts",
         "@deepseek-ai/dsh-client-ui-approval/src/client/contract/slots.ts"
       ],
-      "sourceReviewCommit": "9c2670d3bce5275e0d1610272958121af87787bb",
+      "sourceReviewCommit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
       "gaps": [
+        "Session read marks are scoped to the mounted client. Native connector sign-in, action card operations and plugin recommendations are unavailable.",
         "Local accounts have no DeepSeek Platform notification credentials. The official launcher receives account lifecycle events and an empty notification response.",
         "The Workers Host has no web provider registry. web/listProviders reports gateway/endpoint-unavailable.",
         "The real authenticated owner Host follows the official owner baseline contract. Shared non-owner Peer identities, policy grants and policy mutation are not implemented or advertised. RemoteAccess controls service access, separately from agent tool permission presets. The unchanged Gateway is an isolated internal dependency of this seam while existing handwritten Host namespaces migrate; the original global Gateway composition row remains disabled.",
@@ -97,7 +102,7 @@
         "@deepseek-ai/dsh-web-app/presets/minimal.patch.yml",
         "@deepseek-ai/dsh-web-app/presets/cordis.patch.yml"
       ],
-      "declarationSourceCommit": "9c2670d3bce5275e0d1610272958121af87787bb"
+      "declarationSourceCommit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8"
     }
   }
 }

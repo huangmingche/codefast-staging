@@ -34,6 +34,7 @@ import {
   type OfficialWorkspaceView,
 } from "@codefast/client-session-host";
 import { openWireStream, wireFollowPayload, WireStreamFailure, type WireFollowInput } from "@codefast/client-session-host/wire-stream";
+import { createClientSessionStatus } from "./session-status.ts";
 import { accountUpdates, platformNotifications } from "./account-updates.ts";
 import { sessionFollowInputs } from "./session-follow.ts";
 import { watchSessionLive } from "./session-live-socket.ts";
@@ -1484,6 +1485,44 @@ export async function apply(ctx: Context): Promise<void> {
   } });
   const remoteMessageFeedback = { list: feedbackUnavailable, put: feedbackUnavailable, delete: feedbackUnavailable };
   const remoteSessionFeedback = { record: feedbackUnavailable };
+  const waitForAbort = (signal?: AbortSignal): Promise<never> => new Promise((_, reject) => {
+    const abortError = () => signal?.reason ?? new DOMException("Aborted", "AbortError");
+    if (signal?.aborted) { reject(abortError()); return; }
+    signal?.addEventListener("abort", () => reject(abortError()), { once: true });
+  });
+  const remoteSessionStatus = createClientSessionStatus();
+  const remoteConnectorAccounts = {
+    watch: async function* (signal: AbortSignal) {
+      signal.throwIfAborted();
+      yield { accounts: [] as const };
+      await waitForAbort(signal);
+    },
+    start: async () => unavailable("unavailable"),
+    cancel: async () => unavailable("unavailable"),
+  };
+  const remoteActionCards = {
+    act: async () => unavailable("unavailable"),
+  };
+  const remotePluginRecommendations = {
+    describe: async () => unavailable("unavailable"),
+  };
+  const remoteDesktopFiles = {
+    canOpen: async () => ({ ok: true as const, value: false }),
+    applications: async (_request: { readonly path: string }, signal?: AbortSignal) => signal?.aborted
+      ? { ok: false as const, error: { code: "gateway/cancelled", message: "application query was aborted", details: {} } }
+      : { ok: true as const, value: [] as const },
+    open: async (_request: { readonly path: string; readonly action?: string; readonly application?: string }, signal?: AbortSignal) => ({
+      ok: false as const,
+      error: signal?.aborted
+        ? { code: "gateway/cancelled", message: "path open was aborted", details: {} }
+        : { code: "gateway/bad-request", message: "Path has no verified Host path", details: {} },
+    }),
+  };
+  const remoteModels = {
+    catalog: () => remote.session.modelCatalog(),
+    // Only DeepSeek Platform sign-in can establish a platform default.
+    initializeDefaultModel: async () => unavailable("models/provider-models-unavailable"),
+  };
   Object.assign(remote as unknown as Record<string, unknown>, {
     goals: remoteGoals,
     credentials: remoteCredentials,
@@ -1495,11 +1534,17 @@ export async function apply(ctx: Context): Promise<void> {
     pluginManager: readOnlyPluginRemotes.manager,
     pluginRegistryProbe: readOnlyPluginRemotes.registryProbe,
     llm: remoteLlm,
+    models: remoteModels,
     schedule: remoteSchedule,
     productAnalytics: remoteProductAnalytics,
     dynamicCordisRunner: remoteDynamicCordisRunner,
     messageFeedback: remoteMessageFeedback,
     sessionFeedback: remoteSessionFeedback,
+    sessionStatus: remoteSessionStatus,
+    connectorAccounts: remoteConnectorAccounts,
+    actionCards: remoteActionCards,
+    pluginRecommendations: remotePluginRecommendations,
+    desktopFiles: remoteDesktopFiles,
   });
   ctx.provide("remote.goals", remoteGoals);
   ctx.provide("remote.credentials", remoteCredentials);
@@ -1511,12 +1556,18 @@ export async function apply(ctx: Context): Promise<void> {
   ctx.provide("remote.pluginManager", readOnlyPluginRemotes.manager);
   ctx.provide("remote.pluginRegistryProbe", readOnlyPluginRemotes.registryProbe);
   ctx.provide("remote.llm", remoteLlm);
+  ctx.provide("remote.models", remoteModels);
   ctx.provide("remote.schedule", remoteSchedule);
   ctx.provide("remote.productAnalytics", remoteProductAnalytics);
   ctx.provide("remote.dynamicCordisRunner", remoteDynamicCordisRunner);
   ctx.provide("dynamicCordisRunner", dynamicCordisRunner);
   ctx.provide("remote.messageFeedback", remoteMessageFeedback);
   ctx.provide("remote.sessionFeedback", remoteSessionFeedback);
+  ctx.provide("remote.sessionStatus", remoteSessionStatus);
+  ctx.provide("remote.connectorAccounts", remoteConnectorAccounts);
+  ctx.provide("remote.actionCards", remoteActionCards);
+  ctx.provide("remote.pluginRecommendations", remotePluginRecommendations);
+  ctx.provide("remote.desktopFiles", remoteDesktopFiles);
   const officialBoot = typeof import.meta === "undefined"
     || (import.meta as { env?: Record<string, string> }).env?.VITE_DSH_STATIC_BOOT !== "1";
   if (!officialBoot) ctx.provide("modules", modules);

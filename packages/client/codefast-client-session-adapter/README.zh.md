@@ -21,7 +21,7 @@ node --experimental-strip-types packages/client/codefast-client-session-adapter/
 
 固定版本升级时必须重新审查 `codefast.reuse.sourceEntries`。完整复用说明见 [REUSE.md](REUSE.zh.md)。
 
-凭据读取/写入直接返回 Host 结果，缺少传输或网络失败不会伪装成空配置或成功写入。旧的未注册 `sessions` 假实现已删除，实际会话生命周期归官方 api-session-controller。插件目录来自实时 composition inspection，保留禁用原件、来源和观察到的 fiber 状态；管理动作不可用；这些是运行时行，不是已安装 bundle，真实库存由官方设置中的内置插件页面展示，bundle 目录为空。
+凭据操作保留 Host 返回的错误。官方会话控制器管理会话生命周期。设置中的插件入口打开插件管理器。只读清单保留禁用的原版插件、来源和实际 fiber 状态。可选安装包列表为空。阅读标记仅在当前客户端挂载期间有效。本地账号不支持连接器登录或 DeepSeek 平台默认模型初始化。
 
 日志反馈服务尚未实现，所有官方反馈入口保持可见禁用，Remote 和 `/feedback` 明确拒绝。settings sidecar helper 的双层 Result、版本冲突与 CAS 回归保留为未挂载协议测试，不代表日志反馈能力。
 

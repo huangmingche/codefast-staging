@@ -10,6 +10,15 @@ const directory = fileURLToPath(new URL("../../../boot/browser-compat/src/", imp
 const pdfWorkerId = "\0codefast:pdf-worker-source";
 const excelWorkerId = "\0codefast:excel-worker-source";
 
+// React 19 can hit its nested update limit during consecutive Lexical commits.
+// Use the official store's frame-batched subscriber mode only for the draft.
+// The snapshot itself must stay synchronous for submit and revision checks.
+export function batchComposerNotifications(code) {
+  const target = 'this.state = createSnapshotStore<InputState>(this.compose())';
+  if (code.split(target).length !== 2) throw new Error('Review the pinned composer store before building');
+  return code.replace(target, "this.state = createSnapshotStore<InputState>(this.compose(), { flush: 'raf' })");
+}
+
 /** @returns {import("vite").Plugin} */
 export function browserCompatibility({ appRoot, sourceRoot }) {
   const require = createRequire(join(appRoot, "package.json"));
@@ -60,6 +69,9 @@ export function browserCompatibility({ appRoot, sourceRoot }) {
       return `export default ${JSON.stringify(built.outputFiles[0].text)};`;
     },
     transform(code, id) {
+      if (id.split("?")[0] === join(sourceRoot, "packages/client/ui-conversation/src/client/input/facade.ts")) {
+        return { code: batchComposerNotifications(code), map: null };
+      }
       if (id.split("?")[0] !== join(previewRoot, "src/client/pdf/assets.ts")) return null;
       // Replace the build-owned value in the module that consumes it, without a global runtime shim.
       return { code: code.replace("assets: PdfAssetMap = __DSH_PDFJS_ASSETS__", `assets: PdfAssetMap = ${JSON.stringify(assets)}`), map: null };

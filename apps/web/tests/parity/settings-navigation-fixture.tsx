@@ -67,12 +67,13 @@ export function SettingsNavigationFixture({ locale, adapted }: { locale: "en" | 
   const sections = useSyncExternalStore(setup.source.subscribe, setup.source.getSnapshot);
   const steps = useSyncExternalStore(setup.onboarding.subscribe, setup.onboarding.getSnapshot);
   const Shell = setup.registration.component as React.ComponentType<any>;
+  const renderFactorySlot = (name: string, { id }: { id: string }) => {
+    if (name !== "settings.section.view") throw new Error(`Unexpected settings factory ${name}`);
+    const entry = setup.slots.entriesOfSlot("settings.section").find(entry => entry.options.id === id);
+    const unavailable = entry?.component === UnavailableBillingSection || entry?.component === ForkAgentPresetSection;
+    return <div data-settings-content={id} data-unavailable-winner={String(unavailable)}>{id}</div>;
+  };
   const renderSlot = (name: string, _owner: unknown, options: any = {}) => {
-    if (name === "settings.section") {
-      const entry = setup.slots.entriesOfSlot("settings.section").find(entry => entry.options.id === options.only);
-      const unavailable = entry?.component === UnavailableBillingSection || entry?.component === ForkAgentPresetSection;
-      return <div data-settings-content={options.only} data-unavailable-winner={String(unavailable)}>{options.only}</div>;
-    }
     if (name === "settings.header" || name === "settings.trigger") return setup.t("trigger");
     if (name === "settings.close") return locale === "zh" ? "关闭" : "Close";
     return options.fallback ?? null;
@@ -82,6 +83,7 @@ export function SettingsNavigationFixture({ locale, adapted }: { locale: "en" | 
     useSections={(select: any) => select(sections)} useOnboardingSteps={(select: any) => select(steps)}
     useShortcuts={(select: any) => select([])} useDesktopUpdate={(select: any) => select({ failed: false, opening: false })}
     useConnectionState={(select: any) => select("connected")} useSessions={(select: any) => select({ phase: "ready", byId: { session: { blank: false, retainedBy: { mainView: 1 } } } })}
-    renderSlot={renderSlot}
+    useDocumentPortal={() => React.Fragment}
+    renderSlot={renderSlot} renderFactorySlot={renderFactorySlot}
   /></section>;
 }

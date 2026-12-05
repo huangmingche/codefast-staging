@@ -10,7 +10,12 @@ strictPeerDependencies: true
 storeDir: .pnpm-store
 # Reviewed security updates for upstream consumers; preserve their used APIs.
 # uuid 11 retains CommonJS v4 support (12+ is ESM-only).
+# Typert reads the official Office declarations only. Omit native engines.
+ignoredOptionalDependencies:
+  - '@deepseek-ai/libreoffice-kit-*'
 overrides:
+  '@deepseek-ai/libreoffice-kit>fflate': 0.8.3
+  '@deepseek-ai/libreoffice-kit>koffi': '-'
   "ws@8": 8.23.0
   "cross-spawn@^7": 7.1.2
   "just-bash>fast-xml-parser": 5.12.1
@@ -24,6 +29,9 @@ patchedDependencies:
   '@fortune-sheet/core@1.0.4': .submodules/deepseek-harness/patches/@fortune-sheet__core@1.0.4.patch
   '@fortune-sheet/react@1.0.4': .submodules/deepseek-harness/patches/@fortune-sheet__react@1.0.4.patch
   'exceljs@4.4.0': .submodules/deepseek-harness/patches/exceljs@4.4.0.patch
+  'lexical@0.49.0': .submodules/deepseek-harness/patches/lexical@0.49.0.patch
+  'mdast-util-gfm-autolink-literal@2.0.1': .submodules/deepseek-harness/patches/mdast-util-gfm-autolink-literal@2.0.1.patch
+  'micromark-extension-gfm-autolink-literal@2.1.0': .submodules/deepseek-harness/patches/micromark-extension-gfm-autolink-literal@2.1.0.patch
 allowBuilds:
   esbuild: true
   workerd: true

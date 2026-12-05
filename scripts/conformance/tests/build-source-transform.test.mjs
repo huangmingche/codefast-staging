@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerHooks, createRequire } from 'node:module';
+import { batchComposerNotifications } from '../../../packages/build/codefast-build-browser-compat/src/vite.mjs';
 import { sourceDecorators } from '../../../packages/build/codefast-build-browser-compat/src/decorators.mjs';
 import { sourcePackageMetadata } from '../../../packages/build/codefast-build-browser-compat/src/package-metadata.mjs';
 import { checkWorkerOutput } from '../../../packages/build/codefast-build-browser-compat/src/check-worker-output.mjs';
@@ -12,6 +13,17 @@ import { checkWorkerOutput } from '../../../packages/build/codefast-build-browse
 const appRoot = fileURLToPath(new URL('../../../apps/web/', import.meta.url));
 const plugin = sourceDecorators({ appRoot });
 const sourceRoot = fileURLToPath(new URL('../../../.submodules/deepseek-harness/', import.meta.url));
+
+test('the browser batches only the pinned composer notifications and rejects drift', () => {
+  const original = readFileSync(join(sourceRoot, 'packages/client/ui-conversation/src/client/input/facade.ts'), 'utf8');
+  const before = 'createSnapshotStore<InputState>(this.compose())';
+  const after = "createSnapshotStore<InputState>(this.compose(), { flush: 'raf' })";
+  const result = batchComposerNotifications(original);
+  assert.ok(result.includes(after));
+  assert.equal(result.replace(after, before), original);
+  assert.throws(() => batchComposerNotifications(result), /Review the pinned composer/);
+  assert.throws(() => batchComposerNotifications(original + original), /Review the pinned composer/);
+});
 
 test('pinned attribution keeps the real exported version without runtime paths or Node imports', async t => {
   const path = join(sourceRoot, 'packages/llm/llm/src/attribution.ts');

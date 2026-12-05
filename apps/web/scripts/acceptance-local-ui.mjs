@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { clientRows, officialPackages, repoRoot } from "../../../scripts/conformance/lib.mjs";
+import { createReadOnlyPluginRemotes } from "../../../packages/client/codefast-client-session-adapter/src/client/plugin-inventory-readonly.ts";
 import { loadOfficialDeclarations } from "./generate-preset-declarations.mjs";
 
 const { declarations: officialPresetDeclarations, officialRows: officialPresetRows, thinkRows: thinkPresetRows } = await loadOfficialDeclarations();
@@ -224,6 +225,9 @@ try {
     for (const name of [
       '@deepseek-ai/dsh-api-remote-access', '@deepseek-ai/dsh-typert-registry',
       '@deepseek-ai/dsh-client-ui-account-notifications', '@deepseek-ai/dsh-client-ui-agent-team',
+      '@deepseek-ai/dsh-client-ui-dockkit', '@deepseek-ai/dsh-client-ui-react', '@deepseek-ai/dsh-client-ui-slots',
+      '@deepseek-ai/dsh-client-ui-session-status', '@deepseek-ai/dsh-client-ui-session-panel',
+      '@deepseek-ai/dsh-client-ui-connector-account',
     ]) {
       const entry = inventory.find(row => row.moduleName === name);
       assert.equal(entry?.origin, 'upstream', `${name} uses the unchanged official composition entry`);
@@ -736,90 +740,42 @@ try {
     await page.waitForFunction(source => new RegExp(source, "u").test(document.body.innerText), { timeout: 20000 }, pluginUnavailable);
     assert.equal(await page.$("[data-plugin-package]"), null, "no managed plugin bundle is listed");
     await page.screenshot({ path: join(artifacts, `plugins-${locale}.png`) });
-    await click("account menu|账号菜单");
-    await click("^settings\\b|^设置");
-    await click("^built-in plugins$|^内置插件$");
-    // Official Plugin list tab: session compositions first, then the global plane.
-    await page.waitForSelector('[data-plugin-scope="preset"]', { timeout: 15000 });
-    const presetGroupLabel = locale === "zh" ? "会话插件" : "Session plugins";
-    const groupTitle = await page.$eval('[data-plugin-scope="preset"] span[class*="groupTitle"]', element => element.textContent.trim());
-    assert.equal(groupTitle, presetGroupLabel, "official session plugin group title");
-    const presetModules = () => page.$$eval('[data-plugin-scope="preset"] [data-plugin-module]', elements => elements.map(element => element.dataset.pluginModule));
-    assert.deepEqual(await presetModules(), thinkPresetRows.map(row => row.moduleName), "Cloudflare Think row modules match generated agent composition");
-    const thinkGroupText = await page.$eval('[data-plugin-scope="preset"]', element => element.textContent);
-    assert.match(thinkGroupText, locale === "zh" ? /Cloudflare Think 模式/ : /Cloudflare Think/, "session group shows the Cloudflare Think preset name");
-    await page.screenshot({ path: join(artifacts, `inventory-session-${locale}.png`) });
-    await page.click('[data-plugin-scope="preset"] button[class*="cardContent"]');
-    await page.waitForSelector('[data-plugin-scope="preset"] [class*="cardDetails"]', { timeout: 10000 });
-    const detailLabels = await page.$$eval('[data-plugin-scope="preset"] [class*="cardDetails"] dt', elements => elements.map(element => element.textContent.trim()));
-    assert.equal(detailLabels.includes(locale === "zh" ? "运行状态" : "Runtime"), false, "Worker-side rows must not claim a live client fiber phase");
-    await page.click('[data-plugin-scope="preset"] button[class*="cardContent"]');
-    await page.waitForFunction(() => !document.querySelector('[data-plugin-scope="preset"] [class*="cardDetails"]'), { timeout: 10000 });
-
-    // Group disclosure and keyboard operation.
-    const groupToggle = '[data-plugin-scope="preset"] button[class*="groupToggle"]';
-    await page.$eval(groupToggle, button => button.focus());
-    await page.keyboard.press("Enter");
-    await page.waitForFunction(selector => document.querySelector(selector)?.getAttribute("aria-expanded") === "false", { timeout: 10000 }, groupToggle);
-    await page.keyboard.press("Enter");
-    await page.waitForFunction(selector => document.querySelector(selector)?.getAttribute("aria-expanded") === "true", { timeout: 10000 }, groupToggle);
-
-    // Every official preset switched through the official selector must match
-    // its pinned declaration rows one-for-one; none is treated as live.
-    const officialLabels = locale === "zh"
-      ? { standard: "标准模式", ptc: "PTC 模式", minimal: "极简模式", cordis: "创造模式" }
-      : { standard: "Standard mode", ptc: "PTC mode", minimal: "Minimal mode", cordis: "Creator mode" };
-    const switcher = '[data-plugin-scope="preset"] button[aria-haspopup="menu"]';
-    for (const id of ["standard", "ptc", "minimal", "cordis"]) {
-      await page.click(switcher);
-      await page.waitForSelector('[role="menuitem"]', { visible: true, timeout: 10000 });
-      const selected = await page.evaluate(label => {
-        const item = [...document.querySelectorAll('[role="menuitem"]')].find(element => (element.textContent ?? "").trim().startsWith(label));
-        if (item === undefined) return false;
-        item.click();
-        return true;
-      }, officialLabels[id]);
-      assert.equal(selected, true, `${locale}: official preset ${id} missing from switcher`);
-      await page.waitForFunction(value => document.querySelector('[data-plugin-scope="preset"]')?.getAttribute("data-preset-id") === value, { timeout: 10000 }, id);
-      assert.deepEqual(await presetModules(), officialPresetRows[id].map(row => row.moduleName), `${locale}:${id}: rendered session rows match pinned declaration`);
-      const rowCount = await page.$$eval('[data-plugin-scope="preset"] [data-plugin-entry]', elements => elements.length);
-      assert.equal(rowCount, officialPresetRows[id].length, `${locale}:${id}: all declaration rows rendered`);
-      if (id === "standard") await page.screenshot({ path: join(artifacts, `inventory-session-standard-${locale}.png`) });
-    }
-    // Back to the fixed composition and verify search + no-result behavior.
-    await page.click(switcher);
-    await page.waitForSelector('[role="menuitem"]', { visible: true, timeout: 10000 });
-    await page.evaluate(label => {
-      const item = [...document.querySelectorAll('[role="menuitem"]')].find(element => (element.textContent ?? "").trim().startsWith(label));
-      item?.click();
-    }, locale === "zh" ? "Cloudflare Think 模式" : "Cloudflare Think");
-    await page.waitForFunction(() => document.querySelector('[data-plugin-scope="preset"]')?.getAttribute("data-preset-id") === "codefast-think", { timeout: 10000 });
-    const searchInput = 'input[type="search"]';
-    await page.click(searchInput);
-    await page.type(searchInput, "ai-gateway");
-    await page.waitForFunction(() => [...document.querySelectorAll('[data-plugin-scope="preset"] [data-plugin-module]')].every(element => (element.getAttribute("data-plugin-module") ?? "").includes("ai-gateway")), { timeout: 10000 });
-    await page.$eval(searchInput, input => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-      setter.call(input, "");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    await page.type(searchInput, "no-such-plugin-xyz");
-    await page.waitForFunction(text => document.body.innerText.includes(text), { timeout: 10000 }, locale === "zh" ? "没有匹配的插件。" : "No matching plugins.");
-    await page.$eval(searchInput, input => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-      setter.call(input, "");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    await page.waitForFunction(() => document.querySelector('[data-plugin-scope="preset"]')?.getAttribute("data-preset-id") === "codefast-think", { timeout: 10000 });
-
-    await page.click('[data-plugin-scope="global"] button[class*="groupToggle"]');
-    await page.waitForSelector('[data-plugin-scope="global"] [data-plugin-entry="client:session-adapter"]', { timeout: 10000 });
-    const displayedModules = await page.$$eval('[data-plugin-scope="global"] [data-plugin-module]', elements => elements.map(element => element.getAttribute("data-plugin-module")));
-    for (const name of displayedModules) assert.ok(inventory.some(entry => entry.moduleName === name), `invented plugin inventory: ${name}`);
-    assert.ok(displayedModules.includes("@deepseek-ai/dsh-client-ui-schedule"));
-    assert.ok(displayedModules.includes("@deepseek-ai/dsh-client-ui-permission-presets"), "the restored official permission plugin remains visible in inventory");
-    await page.screenshot({ path: join(artifacts, `inventory-${locale}.png`) });
-    await page.keyboard.press("Escape");
+    // In alpha.4 the official Settings entry closes the dialog and opens
+    // Plugins. The Host inventory remains readable without a managed profile.
+    const openPluginsFromSettings = async () => {
+      await click("account menu|账号菜单");
+      await click("^settings\\b|^设置");
+      await page.waitForSelector('[role="dialog"] nav button', { visible: true });
+      const opened = await page.evaluate(() => {
+        const button = [...document.querySelectorAll('[role="dialog"] nav button')]
+          .find(entry => /^(plugins|插件管理)$/iu.test(entry.textContent.trim()));
+        button?.click();
+        return Boolean(button);
+      });
+      assert.ok(opened, `${locale}: official Plugins link in Settings`);
+      await page.waitForFunction(source => !document.querySelector('[role="dialog"] nav button')
+        && new RegExp(source, "u").test(document.body.innerText), { timeout: 15000 }, pluginUnavailable);
+      assert.equal(await page.$('[data-plugin-package]'), null);
+      const rows = await page.evaluate(() => window.__CODEFAST_PLUGINS__);
+      const { inventory: readOnly, manager } = createReadOnlyPluginRemotes({ entries: () => rows, locale: () => locale });
+      const snapshot = await readOnly.list();
+      assert.equal(snapshot.ok, true);
+      assert.equal(snapshot.value.managementAvailable, false);
+      assert.deepEqual(snapshot.value.entries, rows.map(({ entryId, moduleName, enabled, fiberPhase }) => ({ entryId, moduleName, enabled, fiberPhase })));
+      assert.deepEqual(snapshot.value.entries.map(row => row.moduleName), inventory.map(row => row.moduleName));
+      const presets = snapshot.value.agentPresets;
+      assert.deepEqual(presets.filter(preset => preset.isDefault).map(preset => preset.id), ["codefast-think"]);
+      const expected = { ...officialPresetRows, "codefast-think": thinkPresetRows };
+      assert.deepEqual(presets.map(preset => preset.id), Object.keys(expected));
+      for (const preset of presets) {
+        assert.deepEqual(preset.rows, expected[preset.id].map(row => ({ ...row, fiberPhase: null })));
+      }
+      assert.deepEqual(await manager.listBundles(), { ok: true, value: [] });
+      const install = await manager.installBundle();
+      assert.equal(install.ok, false);
+      assert.equal(install.error.code, "plugin-manager/unsupported");
+    };
+    await openPluginsFromSettings();
     // Exercise the official directory picker with an active in-memory session.
     await click("^add workspace$|^添加工作区$");
     await click("^new folder$|^新建文件夹$");
@@ -835,29 +791,14 @@ try {
     await click("^open$|^打开$");
     await page.waitForFunction(name => document.body.innerText.includes(name) && !document.querySelector('[role="dialog"]'), { timeout: 10000 }, folderName);
     assert.equal((await call("workspaceState", {})).items.length, beforeWorkspaces + 1, "official directory confirmation must persist the Workspace");
-    // Reopen Settings after a full reload: the session group and default name
-    // must survive a cold snapshot read; no Session is required.
-    // Full reload of the session page (a bare reload could restore the Plugins
-    // page and its official unavailable state instead of the composer).
+    // The link and declarations must also work after a cold session load and on the home page.
     await gotoSessionPage(`${base}${locale === "zh" ? "/zh" : ""}`, editorSessionId);
-    await click("account menu|账号菜单");
-    await click("^settings\\b|^设置");
-    await click("^built-in plugins$|^内置插件$");
-    await page.waitForSelector('[data-plugin-scope="preset"]', { timeout: 15000 });
-    assert.equal(await page.$eval('[data-plugin-scope="preset"]', element => element.getAttribute("data-preset-id")), "codefast-think");
-    await page.keyboard.press("Escape");
-    // Missing-session home surface: the same global Settings inventory must
-    // not require a selected session.
-    await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
+    await openPluginsFromSettings();
+    await page.goto(`${base}${locale === "zh" ? "/zh" : ""}`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector('[contenteditable="true"], textarea, [role="textbox"]', { timeout: 120000 });
-    await click("account menu|账号菜单");
-    await click("^settings\\b|^设置");
-    await click("^built-in plugins$|^内置插件$");
-    await page.waitForSelector('[data-plugin-scope="preset"]', { timeout: 15000 });
-    assert.equal(await page.$eval('[data-plugin-scope="preset"]', element => element.getAttribute("data-preset-id")), "codefast-think");
-    await page.keyboard.press("Escape");
+    await openPluginsFromSettings();
     const agentPresets = await agentPresetChecks(locale, editorSessionId);
-    observations.push({ locale, versionLine: agentPresets.versionLine, upstreamLinks: { repository: upstreamRepository, release: upstreamRelease }, inventory, composerInput, scheduleTaskVisible: true, manualTaskCreated: true, settingsPersistedAfterReload: true, crossTabSettings: true, crossTabModelEffort: true, crossTabPermissions: true, crossTabScheduleCreateDelete: true, terminalDisabled: true, pluginInventoryVisible: true, pluginInventorySession: { groupTitle: presetGroupLabel, defaultPreset: "codefast-think", thinkRows: thinkPresetRows.length, officialPresets: Object.keys(officialPresetRows) }, versionLine: agentPresets.versionLine, installationDisabled: true, directoryCreated: true, workspaceConfirmed: true, agentPresets, agentPresetInventory: { fork: forkEntry, replacedOriginal: replacedEntry } });
+    observations.push({ locale, versionLine: agentPresets.versionLine, upstreamLinks: { repository: upstreamRepository, release: upstreamRelease }, inventory, composerInput, scheduleTaskVisible: true, manualTaskCreated: true, settingsPersistedAfterReload: true, crossTabSettings: true, crossTabModelEffort: true, crossTabPermissions: true, crossTabScheduleCreateDelete: true, terminalDisabled: true, settingsPluginsLink: true, readOnlyPluginInventory: { defaultPreset: "codefast-think", thinkRows: thinkPresetRows.length, officialPresets: Object.keys(officialPresetRows) }, installationDisabled: true, directoryCreated: true, workspaceConfirmed: true, agentPresets, agentPresetInventory: { fork: forkEntry, replacedOriginal: replacedEntry } });
   }
   for (const id of ["standard", "ptc", "minimal", "cordis"]) {
     assert.equal(presetDeclarationText.en[id], presetDeclarationText.zh[id], `${id}: declaration content is locale-independent`);

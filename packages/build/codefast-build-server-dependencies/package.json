@@ -17,7 +17,7 @@
     "reuse": {
       "mode": "seam",
       "official": ["@deepseek-ai/dsh-client-web"],
-      "reason": "Build-only dependency ownership: keep the pinned official browser React 18 runtime separate from the Cloudflare server SDKs' React 19 optional peer environment. No Client/Worker/Think composition entry, runtime feature or upstream code is provided. React 19 is installed only to satisfy the SDK package contract; its React entrypoints are unused and must never enter the browser graph."
+      "reason": "The browser and Cloudflare SDKs resolve React 19 independently. This build package contains no composition entries. SDK React entrypoints must stay outside the browser graph."
     }
   },
   "license": "MIT"

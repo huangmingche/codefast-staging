@@ -108,7 +108,7 @@ is stored separately and remains unknown when not supplied by the response.
 | Feedback | Conversation-log feedback is unavailable. Official message/session feedback controls remain visible and disabled; Remote submission and `/feedback` explicitly reject. Sidecar contract helpers are tested but not mounted as fake log submission. |
 | Plugin inventory | `pluginInventory.list()` returns a read-only projection of real client Loader entries plus the pinned preset declaration groups; manager `listBundles` is empty because no owner-manageable package exists. Every install/update/physical-uninstall/registry call returns an explicit unavailable error. | No synthetic installed inventory and no owner-level switch; the seam is adaptation-only. |
 | Agent presets | The marked ui-agent-preset fork exposes the four official ids with their real pinned declarations and a canonical `codefast-think` default in Settings and the composer. Creation with official ids is rejected; the Host accepts only the canonical fixed composition. Read/select never fake success. |
-| Plugin inventory | Actual client composition entries, origins and fiber states; disabled originals remain. No installed bundle is invented, and dynamic management methods reject. |
+| Session status | `sessionStatus.follow` replays the current client’s baseline and subsequent marks. `acknowledge` preserves manual unread reminders. There is no cross-tab or durable read history. |
 | `/permission` | Official preset selection changes that Session only; the settings default applies to new Sessions. Actual R2 file operations enforce policy and never-policy refuses approval-dependent operations. |
 | Think delegation | Unavailable for both BYOK and platform modes: the retained plugin advertises the limitation and registers no `delegate_task`. Historical facet export/storage/reads remain compatible, while model/turn/step/tool execution rejects before provider access. Official subagent registry/history/controller mapping remains absent. |
 | Terminal, dynamic Cordis, native settings editor, real HMR rebuild | Required Host capabilities are absent and must remain visible as unavailable. |
@@ -157,8 +157,8 @@ queue/cancellation, revision conflicts, stream cancellation, and replay safety.
 Then verify origin/fibers and rendered interaction through local/deployed browser
 acceptance. Full official parity requires comparing the same states and actions
 against the pinned official UI; successful HTTP status codes or a complete
-package roster are insufficient. The current local result is 108 checked inventory rows, 76 scoped
-reference/integration browser cases and 7 document-worker/login-policy cases,
+package roster are insufficient. The local checks cover 128 inventory rows, scoped
+browser comparisons and seven document-worker and login-policy cases,
 with a separate no-private-traffic public-login assertion. Deployment/remote
 results are recorded separately in [completion-status.md](completion-status.md).
 

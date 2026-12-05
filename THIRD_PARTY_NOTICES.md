@@ -6,9 +6,9 @@ CodeFast is licensed under [MIT](LICENSE). Third-party components retain their o
 
 ## DeepSeek Harness
 
-[DeepSeek Harness dsh-v0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/LICENSE). Copyright (c) 2026 DeepSeek.
+[DeepSeek Harness dsh-v0.2.3-alpha.4](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/LICENSE). Copyright (c) 2026 DeepSeek.
 
-CodeFast adapts the Web client and host services to Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
+CodeFast adapts the Web client and host services to Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
 
 The following adaptations retain the original DeepSeek copyright and MIT license.
 
@@ -60,6 +60,7 @@ These tables list direct workspace dependencies. See `pnpm-lock.yaml` for transi
 | [`exceljs@4.4.0`](https://github.com/exceljs/exceljs) | MIT |
 | [`fast-xml-parser@5.12.1`](https://github.com/NaturalIntelligence/fast-xml-parser) | MIT |
 | [`fflate@0.8.3`](https://github.com/101arrowz/fflate) | MIT |
+| [`fuzzysort@4.0.2`](https://github.com/farzher/fuzzysort) | MIT |
 | [`immer@11.2.9`](https://github.com/immerjs/immer) | MIT |
 | [`just-bash@3.6.0`](https://github.com/vercel-labs/just-bash) | Apache-2.0 |
 | [`katex@0.19.1`](https://github.com/KaTeX/KaTeX) | MIT |
@@ -82,8 +83,8 @@ These tables list direct workspace dependencies. See `pnpm-lock.yaml` for transi
 | [`papaparse@5.7.0`](https://github.com/mholt/PapaParse) | MIT |
 | [`pdfjs-dist@6.3.289`](https://github.com/mozilla/pdf.js) | Apache-2.0 |
 | [`picomatch@4.0.7`](https://github.com/micromatch/picomatch) | MIT |
-| [`react-dom@18.3.1`](https://github.com/facebook/react) | MIT |
-| [`react@18.3.1`](https://github.com/facebook/react) | MIT |
+| [`qrcode.react@4.2.0`](https://github.com/zpao/qrcode.react) | ISC |
+| [`react-dom@19.3.1`](https://github.com/react/react) | MIT |
 | [`react@19.3.1`](https://github.com/react/react) | MIT |
 | [`rrule@2.8.1`](https://github.com/jakubroztocil/rrule) | BSD-3-Clause |
 | [`shiki@4.6.0`](https://github.com/shikijs/shiki) | MIT |
@@ -102,10 +103,11 @@ KaTeX fonts retain their [SIL Open Font License 1.1](https://openfontlicense.org
 | --- | --- |
 | [`@cloudflare/vite-plugin@2.0.0-beta.v.8`](https://github.com/cloudflare/workers-sdk) | MIT |
 | [`@cloudflare/workers-types@5.20261104.1`](https://github.com/cloudflare/workerd) | MIT OR Apache-2.0 |
+| [`@deepseek-ai/libreoffice-kit@0.2.4`](https://github.com/deepseek-ai/dsh-libreoffice-kit) | MPL-2.0 |
 | [`@jridgewell/gen-mapping@0.3.13`](https://github.com/jridgewell/sourcemaps) | MIT |
 | [`@types/node@26.6.6`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
-| [`@types/react-dom@18.3.7`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
-| [`@types/react@18.3.31`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
+| [`@types/react-dom@19.3.0`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
+| [`@types/react@19.3.2`](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT |
 | [`@vitejs/plugin-react@6.2.1`](https://github.com/vitejs/vite-plugin-react) | MIT |
 | [`cf@1.0.0-beta.26`](https://github.com/cloudflare/cf) | MIT OR Apache-2.0 |
 | [`esbuild@0.28.2`](https://github.com/evanw/esbuild) | MIT |

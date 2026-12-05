@@ -55,8 +55,10 @@ export function UploadFixture({ locale }: { locale: "en" | "zh" }) {
     useLexicon: () => undefined, useMenuLauncher: (select: any) => select(null), useStopShortcut: (select: any) => select([]),
     useProjection: (key: string, select?: any) => { const value = key === "imageLimits" ? limits : undefined; return select ? select(value) : value; },
     addFiles: setup.fixtures.addFiles, resolveDraftAttachments: () => [], toggleCommandMenu: () => {},
+    useMobile: () => false, useDocumentPortal: () => React.Fragment,
+    renderSlotChain: (_name: string, _owner: unknown, options: any) => options.fallback,
     renderSlot: (slot: string, owner: any) => slot === "conversation.input.attachments"
-      ? <ComposerAttachments {...owner} t={t as never} readFileDrag={() => undefined} /> : null,
+      ? <ComposerAttachments {...owner} useDocumentPortal={() => React.Fragment} t={t as never} readFileDrag={() => undefined} /> : null,
   };
   return <section style={{ width: 760, margin: "120px auto" }}><InputBar {...props} /></section>;
 }

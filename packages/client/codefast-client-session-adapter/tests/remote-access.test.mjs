@@ -103,3 +103,37 @@ assert.equal(connection.generation.getSnapshot(), undefined);
 assert.ok(sockets.every(socket => socket.readyState === 3));
 await provider.dispose();
 console.log('RemoteAccess: unchanged official plugin + actual Connection/Gateway/Typert/Worker mux, authenticated baseline, full iterable/rollback/caller teardown, 1006 recovery and remount passed');
+
+const { registerPluginEventsStreamEndpoint } = await import('../../../cloudflare-worker/codefast-cloudflare-worker-session-host/src/remote-plugin-events.ts');
+const unregisterEvents = registerPluginEventsStreamEndpoint({ register(name, handler) { handlers.set(name, handler); return () => handlers.delete(name); } });
+const events = handlers.get('pluginEvents/follow');
+const controller = new AbortController();
+const invocation = { env, request: new Request('https://owner.test/api/remote.mux', { signal: controller.signal }) };
+const before = hostReads;
+assert.throws(() => events({ args: { unsupported: true } }, invocation), /takes no arguments/);
+await assert.rejects(events({ args: {} }, invocation).next(), /Authentication is required/);
+assert.equal(hostReads, before);
+const pending = events({ args: {} }, { ...invocation, user: { id: 'owner-from-auth' } }).next();
+await until(() => hostReads === before + 1, 'plugin event subscription checks the owner Host');
+controller.abort();
+assert.deepEqual(await pending, { done: true, value: undefined });
+unregisterEvents();
+
+const { createClientSessionStatus } = await import('../src/client/session-status.ts');
+const status = createClientSessionStatus();
+const cancel = new AbortController();
+const feed = status.follow(cancel.signal);
+assert.deepEqual((await feed.next()).value, { type: 'baseline', items: [] });
+await status.mark('a', { type: 'unread' });
+await status.mark('a', { type: 'acknowledge', throughTurn: 5 });
+await status.mark('a', { type: 'read', throughTurn: 2 });
+for (const [manualUnread, readTurn] of [[true, 0], [true, 5], [false, 5]]) {
+  assert.deepEqual((await feed.next()).value, { type: 'changed', state: { sessionId: 'a', completedTurn: 0, failed: false, manualUnread, readTurn } });
+}
+const waiting = feed.next();
+cancel.abort();
+assert.equal((await waiting).done, true);
+const replay = status.follow(new AbortController().signal);
+assert.equal((await replay.next()).value.items[0].readTurn, 5);
+await replay.return();
+console.log('client sessions: authenticated static plugin stream, cancellation and client-local reading marks passed');

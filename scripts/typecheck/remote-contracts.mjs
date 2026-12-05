@@ -12,6 +12,10 @@ const original = ts.parseJsonConfigFileContent(read.config, ts.sys, source);
 const worker = JSON.parse(readFileSync(join(output, "worker.json"), "utf8"));
 const paths = { ...worker.compilerOptions.paths, ...original.options.paths };
 for (const [name, values] of Object.entries(original.options.paths)) paths[name] = values.map(value => join(source, value));
+// The upstream Host references Office types even though Workers has no native engine.
+const officeTypes = join(app, "node_modules/@deepseek-ai/libreoffice-kit/lib/types");
+paths["@deepseek-ai/libreoffice-kit"] = [join(officeTypes, "index.d.ts")];
+paths["@deepseek-ai/libreoffice-kit/editor"] = [join(officeTypes, "editor.d.ts")];
 const configPath = join(output, "typert-host.json");
 writeFileSync(configPath, JSON.stringify({ extends: join(source, "tsconfig.host.json"), compilerOptions: { paths, typeRoots: [join(app, "node_modules/@types")], types: ["node"] }, files: [], include: [], references: original.projectReferences.map(reference => ({ path: reference.path })) }, null, 2));
 const options = { root: source, hostConfig: configPath, faces: ["host"], checkDiagnostics: false, rejectBuildOutputs: true, mode: "check" };

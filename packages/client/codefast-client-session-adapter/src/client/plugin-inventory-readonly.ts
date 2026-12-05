@@ -1,8 +1,7 @@
 /**
  * Read-only plugin-management Remote seam for the Workers deployment.
  *
- * The official `ui-plugin-manager` and `ui-settings-plugin-inventory` plugins
- * inject `remote.pluginManager`, `remote.pluginInventory` and
+ * The official `ui-plugin-manager` plugin consumes `remote.pluginManager`, `remote.pluginInventory` and
  * `remote.pluginRegistryProbe`. Upstream dsh provides those from a desktop/server
  * Host; a deployed Worker has no package-manager/process runtime, so this seam
  * exposes the real bundled inventory read-only and answers every mutation with
@@ -65,8 +64,8 @@ export function createReadOnlyPluginRemotes(options: PluginInventorySeamOptions)
             fiberPhase: entry.fiberPhase,
           }));
           return { ok: true, value: {
-            // No owner-level switch exists in this deployment: the official
-            // settings inventory stays visible and read-only.
+            // Settings opens the official Plugins page. The static Worker
+            // exposes its inventory but cannot install or remove bundles.
             managementAvailable: false,
             entries,
             agentPresets: [

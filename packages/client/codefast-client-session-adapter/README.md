@@ -21,7 +21,7 @@ The access test uses actual Cordis, Connection, Gateway, Typert, RemoteAccess an
 
 Re-audit `codefast.reuse.sourceEntries` on every pin upgrade. See [REUSE.md](REUSE.md) for the complete reuse decision.
 
-Credential reads and writes preserve Host outcomes. An absent carrier or network failure never becomes an empty configuration or a successful mutation. The unused fake `sessions` implementation was removed; the official api-session-controller owns the real lifecycle. Plugin inventory reads live composition inspection and retains disabled originals, provenance and observed fiber states. Management remains unavailable. Runtime rows are not installed bundles: the official Settings built-in plugin surface shows the real inventory, while the bundle catalog is empty.
+Credential operations preserve Host errors. The official session controller owns the lifecycle. Settings opens the plugin manager. Read-only inventory includes disabled originals, provenance and observed fiber states. The optional bundle catalog is empty. Reading marks are local to this client mount. Connector sign-in and DeepSeek Platform default-model initialization are unavailable for local accounts.
 
 Conversation-log feedback is unavailable. All official feedback controls remain visible and disabled, and Remotes plus `/feedback` reject explicitly. Settings-sidecar helpers retain carrier/business Result and revision/CAS regressions as unmounted protocol tests; they do not establish log-feedback support.
 

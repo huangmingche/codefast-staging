@@ -8,7 +8,8 @@
     ".": "./src/client/index.ts",
     "./client": "./src/client/index.ts",
     "./src/*": "./src/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "dsh": {
     "client": {
@@ -27,7 +28,7 @@
     "forkOf": {
       "package": "@deepseek-ai/dsh-client-ui-settings-models",
       "path": "packages/client/ui-settings-models",
-      "commit": "9c2670d3bce5275e0d1610272958121af87787bb",
+      "commit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
       "license": "MIT"
     },
     "client": {
@@ -42,7 +43,7 @@
         "@deepseek-ai/dsh-client-ui-settings-models"
       ],
       "reason": "The official model editor needs the selected HTTPS endpoint when storing credentials. The fork requires a fresh key for a new origin and renders a separate read-only card for the operator-managed Cloudflare AI Gateway.",
-      "sourceReviewCommit": "9c2670d3bce5275e0d1610272958121af87787bb",
+      "sourceReviewCommit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
       "sourceEntries": [
         "@deepseek-ai/dsh-client-ui-settings-models/src/client/ModelsSection.tsx",
         "@deepseek-ai/dsh-client-ui-settings-models/src/client/ProviderEditor.tsx"
@@ -54,7 +55,9 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/schemastery": "*",
     "@deepseek-ai/dsh-api-remotes": "*",
+    "@deepseek-ai/dsh-client-config": "*",
     "@deepseek-ai/dsh-client-locale": "*",
     "@deepseek-ai/dsh-client-modules": "*",
     "@deepseek-ai/dsh-client-product-analytics": "*",
@@ -63,6 +66,7 @@
     "@deepseek-ai/dsh-client-ui-renderer": "*",
     "@deepseek-ai/dsh-client-ui-settings": "*",
     "@deepseek-ai/dsh-client-ui-slots": "*",
+    "@deepseek-ai/dsh-util-text-search": "*",
     "@deepseek-ai/dsh-util-values": "*",
     "react": "*"
   }

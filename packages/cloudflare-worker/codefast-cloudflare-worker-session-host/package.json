@@ -11,7 +11,7 @@
     "forkOf": {
       "package": "@deepseek-ai/dsh-api-session-controller",
       "path": "packages/api/session-controller",
-      "commit": "9c2670d3bce5275e0d1610272958121af87787bb",
+      "commit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
       "license": "MIT"
     },
     "status": "session-host + worker-http + official session rpc bridge",
@@ -30,7 +30,8 @@
         "@deepseek-ai/dsh-api-workspace-controller",
         "@deepseek-ai/dsh-client-file-upload",
         "@deepseek-ai/dsh-session",
-        "@deepseek-ai/dsh-api-remote-access"
+        "@deepseek-ai/dsh-api-remote-access",
+        "@deepseek-ai/dsh-client-hmr"
       ],
       "forkOf": "@deepseek-ai/dsh-api-session-controller",
       "reason": "Official session-controller Host is Node-only; this is the Workers-native fork of its Session Remote contract. RRULE syntax, timezone/DST, COUNT bounds and occurrence resolution directly reuse the platform-neutral RRule export from the pinned dsh-util-time public entrypoint. DirectoryPicker preserves the official Remote/types and unchanged official browse UI; Node filesystem backends cannot mount in Workers, so the Host seam exposes durable owner-scoped logical directories instead. Exact event-prefix forks directly reuse the stable dsh-session/fork buildForkSeed export. Cron and DST gaps/overlaps directly use the pinned stable dsh-util-time exports. Committed SQL notifications and atomic per-session projection revisions adapt the Host data plane without browser wall-clock sequence fabrication. The remoteAccess/follow seam preserves the official owner baseline contract only after resolving the authenticated user's actual Host; it never accepts client-supplied owners or grants. Official ApprovalService/SystemPrompt notices and current policy context are persisted atomically with policy facts and exposed through a non-waking next-step Host port. Completed tool-history repair uses only existing Agent SDK evidence, without executing a model or tool.",
@@ -58,7 +59,7 @@
       "sourceEntries": [
         "@deepseek-ai/dsh-client-file-upload/src/http-route.ts"
       ],
-      "sourceReviewCommit": "9c2670d3bce5275e0d1610272958121af87787bb"
+      "sourceReviewCommit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8"
     }
   },
   "peerDependencies": {

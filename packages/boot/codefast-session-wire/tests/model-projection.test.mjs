@@ -17,7 +17,7 @@ const { ModelCatalogDirectory } = await import("../../../client/codefast-client-
 const { createSnapshotStore } = await import("@deepseek-ai/dsh-client-store");
 const flash = { provider: "deepseek-official", model: "deepseek-official/deepseek-flash" };
 const pro = { provider: "deepseek-official", model: "deepseek-official/deepseek-v4-pro" };
-const catalog = new ModelCatalogDirectory({ remote: { session: { modelCatalog: async () => ({ ok: true, value: {
+const catalog = new ModelCatalogDirectory({ remote: { models: { catalog: async () => ({ ok: true, value: {
   default: flash, groups: [{ id: flash.provider, name: "DeepSeek", models: [{ id: flash.model, name: "Flash" }, { id: pro.model, name: "Pro" }] }], failures: [],
 } }) } } });
 const coldRead = async projection => {

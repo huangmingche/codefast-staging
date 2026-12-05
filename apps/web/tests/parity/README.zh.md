@@ -8,7 +8,7 @@
 pnpm acceptance:parity
 ```
 
-完整命令串行运行 13 个 runner，共 78 个用例：主对照 22、模型键盘 5、插件管理器 4、命令 6、目录/预设 6、账户 4、设置导航 4、侧栏品牌 4、上传 6、强度 4、侧栏引用生命周期 5、多步 Chat 渲染 4、输入框运行时 4。`node apps/web/tests/parity/run.mjs` 只运行其中 22 个主对照用例。完整验收状态以当前命令输出为准；每个 runner 的报告保留在证据目录，不能把全部用例都称为像素对照。
+完整命令依次执行各组浏览器测试。`node apps/web/tests/parity/run.mjs` 只运行主对照。各组报告分别列出验证范围和结果，只有部分用例比较截图。
 
 脚本使用应用已安装的 Vite 和 Puppeteer，构建隔离 fixture、启动临时本机 preview、运行 Chromium 后关闭两者。它不访问部署账号、不创建真实任务、不调用模型。所有 runner 使用共享的 macOS/Linux/Windows 浏览器查找器；可通过 `CHROME_PATH` 指定浏览器，`DSH_PARITY_OUTPUT` 指定证据目录；默认输出 `apps/web/dist/parity-evidence/` 中的成对 PNG 和 `report.json`。
 
@@ -22,19 +22,19 @@ pnpm acceptance:parity
 
 模型搜索键盘回归：`node apps/web/tests/parity/run-model-keyboard.mjs`。五组用例覆盖中英 Enter/Tab：不可用模型零提交、提示/菜单保留，可用模型每次恰好提交一次；共享目录额外拒绝缺失和过期模型。`run-commands.mjs` 的六组用例覆盖 `/model` 弹出菜单的禁用选项及键盘路径。
 
-`run-plugin-manager.mjs` 的四组用例使用原样官方管理器的不可用态，Add 可见禁用，bundle 目录真实为空；运行时库存独立由官方 Settings 内置插件页展示。`run-host-capabilities.mjs` 的六组中英对照覆盖官方目录浏览器的创建拒绝、草稿保留、参数一致重试与目录选择，以及固定智能体配置的精确 View 禁用；单独官方内置预设参考仍可键盘打开帮助。项目自己的命名默认项属于 Custom，不伪造 Standard 配置。均不与全应用保真或持久 Host 验收混同。
+`run-plugin-manager.mjs` 对照官方管理器的中英文页面，Add 保持禁用，可选安装包列表为空。完整应用测试从设置打开管理器，另行核对只读清单。`run-host-capabilities.mjs` 的八组中英对照覆盖官方目录浏览器的创建拒绝、草稿保留、参数一致重试与目录选择，以及固定智能体配置的精确 View 禁用；单独官方内置预设参考仍可键盘打开帮助。项目自己的命名默认项属于 Custom，不伪造 Standard 配置。均不与全应用保真或持久 Host 验收混同。
 
-账户账单接缝：`node apps/web/tests/parity/run-account.mjs`（四组中英文用例）。对照原官方 AccountSection 的可见禁用态，验证鼠标、键盘、辅助点击、右键均不能发起账单导航，原官方 AccountMenu 的资料和退出登录交互保持真实。测试执行实际接缝注册并按注册的 locale 绑定词典，防止运行期缺失翻译器。
+账户账单接缝：`node apps/web/tests/parity/run-account.mjs`（四组中英文用例）。对照原官方 AccountSection 的可见禁用态，验证鼠标、键盘、辅助点击、右键均不能发起账单导航，官方 AccountMenu 保留资料展示和退出登录交互，AccountNotices 单独激活通知槽位。测试执行实际接缝注册并按注册的 locale 绑定词典，防止运行期缺失翻译器。
 
 设置导航集成回归：`node apps/web/tests/parity/run-settings-navigation.mjs`。使用真实 Cordis `SlotRegistry`、完整官方/适配 `apply` 和实际账户/预设接缝，验证原件与影子保留在原始库存，导航及 onboarding 仅投影生效项；账户注销/恢复仍只出现一行。中英文账户与预设共四组，对照官方 SettingsRoot 的文本、导航、几何和截图。这补足仅渲染单个组件无法发现的重复导航问题。
 
 侧栏通过官方默认品牌槽位显示本地构建名称、版本和鱼形图标。标记和名称都支持点击复制版本。
 
-文件上传：`node apps/web/tests/parity/run-upload.mjs`。中英文真实官方 InputBar/ComposerAttachments 在 Host 图片上限为零时，通过 picker/drop 本地化拒绝图片且不发上传；普通文件入口保持可用。原 FileUploadRuntime 使用真实 Web Worker 和 Connection RPC 对受控 HTTP 测试回执、错误细节、取消、中文深链下的根路径上传。六个协议用例不替代真实 Host/R2 持久化和回执消费测试。
+文件上传：`node apps/web/tests/parity/run-upload.mjs`。中英文真实官方 InputBar/ComposerAttachments 在 Host 图片上限为零时，通过 picker/drop 本地化拒绝图片且不发上传；普通文件入口保持可用。原 FileUploadRuntime 使用真实 Web Worker 和 Connection RPC 对受控 HTTP 测试回执、错误细节、取消、中文深链下的根路径上传。这十个用例与 Host/R2 持久化和回执消费测试分开验证。
 
-`node apps/web/tests/parity/run-model-effort.mjs` 的四个用例对照固定官方选择器的可用 root/effort 菜单像素，并逐项以键盘选择 off/low/high/max，对照真实请求；同时检查中英文不可用强度入口仍可见且禁用、能力撤回不提交、选择模型不携带 effort。共享目录与 `/model` 选择字段回归合并在 `run-model-keyboard.mjs` 的第 5 个用例中；不是对完整应用的等价声明。
+`run-model-effort.mjs` 检查团队模式子菜单、能力缺失时的禁用说明和子会话隐藏规则，并对照官方模型菜单与推理强度选项，验证键盘选择和能力撤回。
 
-另行运行 `pnpm acceptance:local` 检查构建后的真实 Worker、108 项库存及启用 fiber、公开登录页无私有 RPC/WebSocket；`pnpm acceptance:browser-compat` 的 7 个用例检查真实 PDF/Excel Worker 和中英文注册策略。这两组不计入上述 78 个用例。部署和模型调用仍需独立线上验收。
+`pnpm acceptance:local` 检查构建后的 Worker、128 项清单、已启用的 fiber 和公开登录隔离。`pnpm acceptance:browser-compat` 运行 7 个文档 Worker 和注册策略用例。部署和模型调用需要单独验收。
 
 侧栏会话引用生命周期：`node apps/web/tests/parity/run-sidebar-lifecycle.mjs`。五个用例使用真实官方 `ClientSessions`、`RemoteStream` 和 `SessionReference`：原实现会误报自己的取消；分叉取消不误报且引用仍真实拒绝；切换到新视图保留正确引用；真实 Host 失败仍是官方 error 状态；仍拥有的引用意外失效继续报告。它是生命周期契约回归，不计作像素对照。
 

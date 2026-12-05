@@ -12,7 +12,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { load, dump, JSON_SCHEMA, Type } from "js-yaml";
 import { registerOfficialSourceHooks } from "../../../scripts/build/official-source-hook.mjs";
 import { readThinkPresetRows } from "../../../scripts/composition/think-composition.mjs";
 
@@ -21,25 +20,19 @@ export const OFFICIAL_PRESET_IDS = ["standard", "ptc", "minimal", "cordis"];
 const ROOT = resolve(import.meta.dirname, "../../..");
 const TARGET = "packages/client/codefast-client-session-adapter/src/client/official-preset-declarations.generated.ts";
 
-/** Loader expression nodes read back exactly as declared. */
-const JsExpr = new Type("tag:yaml.org,2002:js", {
-  kind: "scalar",
-  resolve: (data) => typeof data === "string",
-  construct: (data) => ({ __jsExpr: data }),
-  predicate: (value) => typeof value === "object" && value !== null && "__jsExpr" in value,
-  represent: (value) => value.__jsExpr,
-});
-const schema = JSON_SCHEMA.extend(JsExpr);
-
-
 let officialProjection;
-/** Load the official projection implementation from the pinned source once. */
-async function officialDefinitionComposition() {
-  if (officialProjection !== undefined) return officialProjection;
+let officialYaml;
+/** Load the official projection and Include YAML implementation from the pinned source once. */
+async function officialPresetTools() {
+  if (officialProjection !== undefined && officialYaml !== undefined) return { definitionComposition: officialProjection, ...officialYaml };
   registerOfficialSourceHooks();
-  const module = await import("@deepseek-ai/dsh-agent-preset-registry/src/composition-inventory.ts");
-  officialProjection = module.definitionComposition;
-  return officialProjection;
+  const [compositionModule, includeModule] = await Promise.all([
+    import("@deepseek-ai/dsh-agent-preset-registry/src/composition-inventory.ts"),
+    import("@deepseek-ai/cordis-plugin-include"),
+  ]);
+  officialProjection = compositionModule.definitionComposition;
+  officialYaml = { parseEntryYaml: includeModule.parseEntryYaml, stringifyEntryYaml: includeModule.stringifyEntryYaml };
+  return { definitionComposition: officialProjection, ...officialYaml };
 }
 
 /** The loader-context evaluator is deliberately absent during build: report conditional. */
@@ -56,15 +49,14 @@ export async function loadOfficialDeclarations(root = ROOT) {
   const lock = JSON.parse(await readFile(resolve(root, "dsh-source.lock.json"), "utf8"));
   const sourceRoot = resolve(root, lock.referencePath);
   const webApp = resolve(sourceRoot, "packages/bundle/web-app");
-  // The loader's own dialect lives in the pinned vendor source. Assert that
-  // composition and options still match this extractor instead of silently
-  // claiming an unverified "exact" dump.
+  // The loader's own dialect lives in the pinned vendor source, and readDocument
+  // calls stringifyEntryYaml(plugins, { lineWidth: -1 }) directly.
   const includeSource = await readFile(resolve(sourceRoot, "vendor/include/src/index.ts"), "utf8");
   for (const marker of [
-    "new yaml.Type('tag:yaml.org,2002:js'",
-    "kind: 'scalar'",
-    "construct: (data) => ({ __jsExpr: data })",
-    "export const entryListSchema = yaml.JSON_SCHEMA.extend(JsExpr)",
+    "tag: 'tag:yaml.org,2002:js'",
+    "resolve: (source) => ({ __jsExpr: source })",
+    "export function parseEntryYaml(content: string): unknown",
+    "export function stringifyEntryYaml(value: unknown, options: EntryYamlStringifyOptions = {}): string",
   ]) {
     if (!includeSource.includes(marker)) throw new Error(`pinned entryListSchema changed; re-audit the declaration extractor (${marker})`);
   }
@@ -75,10 +67,10 @@ export async function loadOfficialDeclarations(root = ROOT) {
   }
   const declarations = {};
   const officialRows = {};
-  const definitionComposition = await officialDefinitionComposition();
+  const { definitionComposition, parseEntryYaml, stringifyEntryYaml } = await officialPresetTools();
   for (const id of OFFICIAL_PRESET_IDS) {
     const file = resolve(webApp, "presets", `${id}.patch.yml`);
-    const parsed = load(await readFile(file, "utf8"), { schema });
+    const parsed = parseEntryYaml(await readFile(file, "utf8"));
     const row = Array.isArray(parsed) ? parsed[0]?.insert?.[0] : undefined;
     const config = row?.config;
     if (row?.name !== "@deepseek-ai/dsh-agent-preset" || config?.id !== id || !Array.isArray(config?.plugins)) {
@@ -86,7 +78,7 @@ export async function loadOfficialDeclarations(root = ROOT) {
     }
     declarations[id] = {
       source: `@deepseek-ai/dsh-web-app/presets/${id}.patch.yml`,
-      content: dump(config.plugins, { schema, noRefs: true, lineWidth: -1 }),
+      content: stringifyEntryYaml(config.plugins, { lineWidth: -1 }),
     };
     const projection = definitionComposition(config.plugins, evaluateExpression);
     if ("broken" in projection) throw new Error(`official preset ${id} composition is invalid: ${projection.broken}`);

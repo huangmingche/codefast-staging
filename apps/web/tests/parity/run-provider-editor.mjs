@@ -45,18 +45,21 @@ try {
     await clickApply()
     await page.waitForFunction(() => document.querySelector('[data-testid="credential"]')?.textContent === 'fake-deepseek-key-2')
     // Real settings operations: custom endpoint and catalog persist across remount.
-    await page.evaluate(label => { const item = [...document.querySelectorAll('.provider-editor-fixture summary')].find(entry => entry.textContent.trim() === label); item?.click(); item?.parentElement?.setAttribute('open', '') }, locale === 'zh' ? '自定义设置' : 'Customized settings')
     const baseLabel = locale === 'zh' ? 'API 地址' : 'Base URL'
+    const openAdvanced = async () => {
+      const label = locale === 'zh' ? '高级设置' : 'Advanced settings'
+      const button = await page.waitForSelector(`.provider-editor-fixture section[aria-label=${JSON.stringify(label)}] button[aria-expanded]`)
+      if (await button.evaluate(item => item.getAttribute('aria-expanded') === 'false')) await button.click()
+      await page.waitForSelector(`input[aria-label=${JSON.stringify(baseLabel)}]`, { visible: true })
+    }
+    await openAdvanced()
     const modelIdLabel = locale === 'zh' ? '模型 ID' : 'Model ID'
-    try { await page.waitForSelector(`input[aria-label=${JSON.stringify(baseLabel)}]`, { timeout: 10000 }) } catch (error) { console.error('SETTINGS DEBUG', JSON.stringify(await page.evaluate(() => ({ body: document.querySelector('.provider-editor-fixture')?.innerHTML.slice(0, 3000), labels: [...document.querySelectorAll('input')].map(i => i.getAttribute('aria-label')) })))); throw error }
     await page.click(`input[aria-label=${JSON.stringify(baseLabel)}]`)
     await page.type(`input[aria-label=${JSON.stringify(baseLabel)}]`, 'https://owner.example/v1')
-    const modelInput = await page.evaluate(label => {
-      const input = [...document.querySelectorAll('input[aria-label]')].find(input => (input.getAttribute('aria-label') ?? '').startsWith(label))
-      if (input === null) return false
-      input.focus(); input.select(); return true
-    }, modelIdLabel)
-    assert.equal(modelInput, true, `${locale}: model id input present`)
+    const options = locale === 'zh' ? '模型选项 1' : 'Model options 1'
+    await page.click(`button[aria-label=${JSON.stringify(options)}][aria-expanded="false"]`)
+    const modelInput = await page.waitForSelector(`input[aria-label=${JSON.stringify(modelIdLabel + ' 1')}]`, { visible: true })
+    await modelInput.evaluate(input => { input.focus(); input.select() })
     await page.keyboard.type('custom-model')
     const reenterKey = locale === 'zh' ? '请重新输入 API 密钥以授权该地址。' : 'Re-enter the API key to authorize this endpoint.'
     await page.waitForFunction(text => document.querySelector('.provider-editor-fixture')?.textContent.includes(text), {}, reenterKey)
@@ -70,7 +73,7 @@ try {
     await page.waitForFunction(() => document.querySelector('[data-testid="credential"]')?.textContent === 'fake-owner-key')
     assert.equal(await page.$eval('[data-testid="credential-endpoint"]', node => node.textContent), 'https://owner.example/v1')
     await page.click('[data-testid="remount"]')
-    await page.evaluate(label => { const item = [...document.querySelectorAll('.provider-editor-fixture summary')].find(entry => entry.textContent.trim() === label); if (item?.parentElement?.hasAttribute('open') === false) item.click(); item?.parentElement?.setAttribute('open', '') }, locale === 'zh' ? '自定义设置' : 'Customized settings')
+    await openAdvanced()
     await page.waitForFunction(label => document.querySelector(`input[aria-label=${JSON.stringify(label)}]`)?.value === 'https://owner.example/v1', {}, baseLabel)
     const shot = resolve(output, `deepseek-editor-${locale}.png`)
     await page.screenshot({ path: shot, captureBeyondViewport: false }); shots.push(shot)
