@@ -22,8 +22,8 @@ The app boots generated composition; it does not own feature behavior.
   checks `origin`, `replaces`, and active fibers.
 - Source/export, plane, and composition validators are release gates. Negative
   fixtures verify that these gates actually fail on forbidden changes. Exact
-  source counts are checked against the pinned source. Of the 78 official
-  Web packages, 71 are mounted directly and seven have tracked replacements.
+  source counts are checked against the pinned source. Of the 79 official
+  Web packages, 72 are mounted directly and seven have tracked replacements.
 - Public documents are selected by plugin `documentRoutes` metadata. `/login`
   starts only the login provider through the original official Loader; it skips
   private control reads, app fibers and shell mounting. Its public system-theme seam
@@ -188,8 +188,8 @@ rejects them with localized feedback, and server paths explicitly refuse them.
 | Tool approval | The existing approval-gated Think tool/Host continuation path is real. It does not imply that every official permission policy or tool lifecycle is implemented. |
 | Terminal | No Host PTY/process service. The official plugin and exported guide/body stay visible; unavailable actions are disabled and service calls reject. |
 | Account billing and feedback | Real account identity/sign-out remain available. Billing and conversation-log feedback controls are official components, visible but disabled with localized reasons; no fake balance or successful log submission is returned. |
-| Session plugin inventory | `pluginInventory.list()` exposes real Loader entries, Think declarations and four preset groups read-only. Only mounted entries have observed fiber phases. Settings links to the official plugin manager. |
-| Agent presets | A complete marked fork of the official ui-agent-preset package preserves all official controllers/copy/load/Toast/animation/guides and only adapts Host availability: the four official modes stay visible in Settings and the composer in a neutral gray unavailable state with localized reasons, while true declaration-load failures keep the official red broken state; `codefast-think` is the canonical fixed default, and only unavailable actions (Cloudflare Think viewer, Creator while Cordis is unavailable, switching) are refused. Official ids are never aliased. |
+| Session plugin inventory | `pluginInventory.list()` exposes real Loader entries, Think declarations and five preset groups read-only. Only mounted entries have observed fiber phases. The sidebar opens the official plugin manager. |
+| Agent presets | A complete marked fork of the official ui-agent-preset package preserves all official controllers/copy/load/Toast/animation/guides and only adapts Host availability: the five official modes stay visible in Settings and the composer in a neutral gray unavailable state with localized reasons, while true declaration-load failures keep the official red broken state; `codefast-think` is the canonical fixed default, and only unavailable actions (Cloudflare Think viewer, Creator while Cordis is unavailable, switching) are refused. Official ids are never aliased. |
 | Plugin management | The static deployment has no optional bundles. Installation, updates, physical removal and owner-level switches are unavailable. The authenticated `pluginEvents/follow` stream ends on cancellation without emitting synthetic rebuilds. |
 | Reading state | The official session-status UI receives marks for this mounted client only. Refreshing or opening another tab starts a separate baseline. The Worker does not store read receipts or publish completed-turn records. |
 | Directory picker | The unchanged official browser picker consumes real logical directory RPCs. Folder creation and Workspace registration are separate durable steps. Native OS picking is unavailable. |
@@ -223,11 +223,11 @@ Workers and login policy separately. The browser uses React 19.3.1. The build
 adapter enables frame-batched notifications for the composer store while draft
 reads remain synchronous. The input test verifies rapid typing and submission.
 The SDK peer graph stays separate. The type generator reads the official Office
-declarations without installing native engines. The private inventory has 128
+declarations without installing native engines. The private inventory has 133
 rows. Each enabled fiber must be active. English and Chinese public login each starts one login fiber,
 requests only `/api/auth-policy`, opens no WebSocket and reports no browser errors.
 Neither that local run nor the controlled reference fixtures call an AI provider.
-The browser compatibility cases exercise real document Workers and login policy;
+The browser compatibility cases exercise read-only source previews, real document Workers and login policy;
 they do not assert model-side document parsing.
 
 The current ledger records the exact tested deployment and final validation

@@ -10,7 +10,7 @@
  * write interface exists here.
  */
 import type { StaticPluginInspection } from "@codefast/plugin-loader-static";
-import type { BundleInfo, PluginInfo } from "@deepseek-ai/dsh-plugin-manager/types";
+import type { PluginInfo } from "@deepseek-ai/dsh-plugin-manager/types";
 import type { PluginInventorySnapshot } from "@deepseek-ai/dsh-api-remotes/client";
 import { fixedAgentPresetCopy } from "../../../../boot/codefast-agent-presets/src/availability.ts";
 import { FIXED_AGENT_PRESET_ID, OFFICIAL_AGENT_PRESET_IDS } from "../../../../boot/codefast-agent-presets/src/index.ts";
@@ -101,10 +101,9 @@ export function createReadOnlyPluginRemotes(options: PluginInventorySeamOptions)
           return unavailable("plugin-manager/inventory-unavailable", error instanceof Error ? error.message : "Inventory is unavailable.");
         }
       },
-      // managementAvailable: false makes the official manager short-circuit to
-      // its "unavailable" state, so listBundles/listPlugins are never called by
-      // the UI; they remain for contract completeness. No bundle is manageable.
-      listBundles: async (): Promise<Answer<readonly BundleInfo[]>> => ({ ok: true, value: [] }),
+      // A successful empty bundle query enables management in alpha.1.
+      // Refuse that query so the official manager reads the read-only inventory.
+      listBundles: unsupported,
       registries: unsupported,
       readBundleDetail: async () => ({ ok: true as const, value: { status: "none" as const } }),
       setBundleEnabled: unsupported,

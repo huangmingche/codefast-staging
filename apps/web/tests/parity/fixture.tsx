@@ -1,3 +1,4 @@
+import { useDocumentPortal } from "./document-portal.ts";
 import { ComposerRuntimeFixture } from './composer-runtime-fixture.tsx';
 import { ChatStepFixture } from './chat-step-fixture.tsx';
 import { SidebarLifecycleFixture } from "./sidebar-lifecycle-fixture.tsx";
@@ -200,7 +201,7 @@ function ModelKeyboardFixture() {
   return <section className="permission-fixture" style={{ paddingTop: 500 }}><ModelSelect
     locked={false} available directory={modelDirectory} load={() => {}}
     useMobile={() => false}
-    useDocumentPortal={() => React.Fragment}
+    useDocumentPortal={useDocumentPortal}
     t={((key: keyof typeof dictionary, values: Record<string, unknown> = {}) => String(dictionary[key]).replace(/\{([^}]+)\}/g, (_, name) => String(values[name] ?? ""))) as any}
     resolveText={(text: any) => typeof text === "string" ? text : text[locale] ?? text.en}
     renderSlot={(_name: any, _owner: any, options: any) => options?.fallback ?? null}

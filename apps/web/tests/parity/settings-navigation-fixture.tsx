@@ -1,3 +1,6 @@
+import { SettingsSectionView } from "@deepseek-ai/dsh-client-ui-settings-general/src/client/SettingsSectionView.tsx";
+import { SettingsSectionView as ForkSettingsSectionView } from "../../../../packages/client/codefast-client-settings-navigation/src/client/SettingsSectionView.tsx";
+import { useDocumentPortal } from "./document-portal.ts";
 /** Actual Cordis SlotRegistry + full settings apply: raw inventory and rendered navigation differ. */
 import React, { useMemo, useSyncExternalStore } from "react";
 import { Context } from "@deepseek-ai/cordis";
@@ -67,13 +70,18 @@ export function SettingsNavigationFixture({ locale, adapted }: { locale: "en" | 
   const sections = useSyncExternalStore(setup.source.subscribe, setup.source.getSnapshot);
   const steps = useSyncExternalStore(setup.onboarding.subscribe, setup.onboarding.getSnapshot);
   const Shell = setup.registration.component as React.ComponentType<any>;
-  const renderFactorySlot = (name: string, { id }: { id: string }) => {
+  const SectionView = adapted ? ForkSettingsSectionView : SettingsSectionView;
+  const renderFactorySlot = (name: string, props: { id: string; close: () => void }) => {
     if (name !== "settings.section.view") throw new Error(`Unexpected settings factory ${name}`);
-    const entry = setup.slots.entriesOfSlot("settings.section").find(entry => entry.options.id === id);
-    const unavailable = entry?.component === UnavailableBillingSection || entry?.component === ForkAgentPresetSection;
-    return <div data-settings-content={id} data-unavailable-winner={String(unavailable)}>{id}</div>;
+    return <SectionView {...props} renderSlot={renderSlot} />;
   };
   const renderSlot = (name: string, _owner: unknown, options: any = {}) => {
+    if (name === "settings.section") {
+      const id = options.only;
+      const entry = setup.slots.entriesOfSlot("settings.section").find(entry => entry.options.id === id);
+      const unavailable = entry?.component === UnavailableBillingSection || entry?.component === ForkAgentPresetSection;
+      return <div data-settings-content={id} data-unavailable-winner={String(unavailable)}>{id}</div>;
+    }
     if (name === "settings.header" || name === "settings.trigger") return setup.t("trigger");
     if (name === "settings.close") return locale === "zh" ? "关闭" : "Close";
     return options.fallback ?? null;
@@ -83,7 +91,7 @@ export function SettingsNavigationFixture({ locale, adapted }: { locale: "en" | 
     useSections={(select: any) => select(sections)} useOnboardingSteps={(select: any) => select(steps)}
     useShortcuts={(select: any) => select([])} useDesktopUpdate={(select: any) => select({ failed: false, opening: false })}
     useConnectionState={(select: any) => select("connected")} useSessions={(select: any) => select({ phase: "ready", byId: { session: { blank: false, retainedBy: { mainView: 1 } } } })}
-    useDocumentPortal={() => React.Fragment}
+    useDocumentPortal={useDocumentPortal}
     renderSlot={renderSlot} renderFactorySlot={renderFactorySlot}
   /></section>;
 }

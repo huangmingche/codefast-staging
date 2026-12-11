@@ -54,7 +54,7 @@ import { buildFallbackModelCatalog } from "./model-catalog-fallback.ts";
 import { createCredentialsRemote } from "./persistence-remotes.ts";
 import { feedbackUnavailableReason } from "@codefast/client-feedback-availability/availability";
 import { CHAT_SKILLS } from "@codefast/chat-skills";
-import { buildSessionHistory, cutSessionPage, SessionWireSequencer, SessionLiveFrameSequencer, type SessionHistorySnapshot, type SessionLiveAttempt, type SessionWireRecord } from "@codefast/session-wire";
+import { FIXED_AGENT_PRESET_PROJECTIONS, buildSessionHistory, cutSessionPage, SessionWireSequencer, SessionLiveFrameSequencer, type SessionHistorySnapshot, type SessionLiveAttempt, type SessionWireRecord } from "@codefast/session-wire";
 
 export const name = "@codefast/client-session-adapter";
 export const Config = z.object({}).default({});
@@ -630,8 +630,22 @@ const remoteAccount = {
 const remoteWorkspaceFiles = createWorkspaceFilesRemote(() => officialWorkspaceFilesGateway);
 
 const remoteDirectoryPicker = createDirectoryRemote(() => connectionRpc());
+
+const readSessionState = (sessionId: string) => withOfficialSession<Record<string, unknown>>(
+  () => officialSessionGateway!.state(sessionId),
+  async () => {
+    if (hostTransport === undefined) return hostError(new Error("host transport or session address missing"));
+    try {
+      const state = await hostTransport.state(sessionId) as { running?: boolean };
+      return { ok: true, value: { cursor: 0, active: true, running: state.running ?? false, queue: null, pendingInput: [] } };
+    } catch (error) {
+      return hostError(error);
+    }
+  },
+);
 const remoteAgentPresets = createFixedAgentPresets(
   () => fixedAgentPresetCopy(clientContext?.get("locale")?.getSnapshot().active),
+  readSessionState,
 );
 
 const remotePermissionPresets = {
@@ -780,7 +794,7 @@ const remote = {
                   ...(row.title === undefined ? {} : { displayTitle: row.title }),
                   projections: {
                     kind: "cached",
-                    values: { title: row.title ?? "New Session", agentPreset: FIXED_AGENT_PRESET_ID },
+                    values: { title: row.title ?? "New Session", ...FIXED_AGENT_PRESET_PROJECTIONS },
                   },
                 };
               }),
@@ -791,18 +805,7 @@ const remote = {
         }
       },
     ),
-    state: async ({ sessionId }: { sessionId: string }) => withOfficialSession<Record<string, unknown>>(
-      () => officialSessionGateway!.state(sessionId),
-      async () => {
-        if (hostTransport === undefined) return hostError(new Error("host transport or session address missing"));
-        try {
-          const state = await hostTransport.state(sessionId) as { running?: boolean };
-          return { ok: true, value: { cursor: 0, active: true, running: state.running ?? false, queue: null, pendingInput: [] } };
-        } catch (error) {
-          return hostError(error);
-        }
-      },
-    ),
+    state: async ({ sessionId }: { sessionId: string }) => readSessionState(sessionId),
     projections: async ({ sessionId }: { sessionId: string }) => {
       const result = await withOfficialSession<OfficialSessionProjections | null>(
         () => officialSessionGateway!.projections(sessionId),

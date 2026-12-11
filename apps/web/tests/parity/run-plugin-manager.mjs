@@ -36,7 +36,7 @@ try {
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     page.on("response", response => { if (response.status() >= 400) console.error("PARITY 404", response.url()); });
     await page.goto(`${origin}/?${new URLSearchParams({ surface: "plugin-manager", locale, state, side })}`, { waitUntil: "networkidle0" });
-    await page.waitForFunction(state => { const source = window.__PLUGIN_PARITY__?.source?.getSnapshot(); return source !== undefined && (state === "readonly" ? source.status === "unavailable" : source.status !== "unavailable") }, state);
+    await page.waitForFunction(state => { const source = window.__PLUGIN_PARITY__?.source?.getSnapshot(); return source !== undefined && (state === "readonly" ? source.status === "unavailable" : source.status !== "unavailable") }, {}, state);
     await page.evaluate(() => document.fonts.ready);
     return { page, errors };
   }
@@ -49,6 +49,12 @@ try {
     }
   }
   for (const locale of ["en", "zh"]) {
+    const locked = await open(locale, "readonly", "adapted");
+    const requests = await locked.page.evaluate(() => window.__PLUGIN_PARITY__.calls.map(call => call.endpoint));
+    assert.deepEqual(requests.slice(0, 3), ["pluginManager/listBundles", "pluginManager/listPlugins", "pluginInventory/list"]);
+    assert.deepEqual(locked.errors, []);
+    await locked.page.close();
+    cases.push({ locale, state: "readonly", requests });
     const reference = await open(locale, "standard", "reference");
     const adapted = await open(locale, "standard", "adapted");
     const name = `plugin-manager-${locale}`;

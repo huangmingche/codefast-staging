@@ -2,7 +2,7 @@
 
 [中文](README.zh.md) · English
 
-Canonical Agent preset identities for this deployment: `codefast-think` (the Cloudflare Think composition actually running) and the official `standard`/`ptc`/`minimal`/`cordis` ids (which keep their official meaning and are never aliased to Think).
+Canonical Agent preset identities for this deployment: `codefast-think` (the Cloudflare Think composition actually running) and the official `standard`/`chat`/`ptc`/`minimal`/`cordis` ids (which keep their official meaning and are never aliased to Think).
 
 - Client, Worker, Think and docs share the same constants;
 - Official ids never equal the fixed runtime; creating a Session with an official id is refused;
@@ -11,4 +11,4 @@ Canonical Agent preset identities for this deployment: `codefast-think` (the Clo
 
 ## Availability copy
 
-`./availability` exports localized copy for the fixed `codefast-think` composition and the four platform-unavailable official modes (neutral badge/reason, read/select and Creator reasons). It is packed data for the marked `@codefast/client-agent-preset` fork and the session adapter; it registers no slots and renders no UI.
+`./availability` exports localized copy for the fixed `codefast-think` composition and the five platform-unavailable official modes (neutral badge/reason, read/select and Creator reasons). It is packed data for the marked `@codefast/client-agent-preset` fork and the session adapter; it registers no slots and renders no UI.

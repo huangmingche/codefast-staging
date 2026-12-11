@@ -79,7 +79,7 @@
         "@deepseek-ai/dsh-client-ui-message-feedback/src/client/controller.ts",
         "@deepseek-ai/dsh-client-ui-approval/src/client/contract/slots.ts"
       ],
-      "sourceReviewCommit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
+      "sourceReviewCommit": "741a7ae1a55f760398cf93ae3fd9dbd97cb07e90",
       "gaps": [
         "Session read marks are scoped to the mounted client. Native connector sign-in, action card operations and plugin recommendations are unavailable.",
         "Local accounts have no DeepSeek Platform notification credentials. The official launcher receives account lifecycle events and an empty notification response.",
@@ -89,7 +89,7 @@
         "Plugin management exposes real read-only client composition inventory, including disabled originals and observed fiber states. Dynamic package installation, removal and switching are unavailable; no Worker/Think inventory is fabricated.",
         "Conversation-log feedback is unavailable. All official Session/message feedback controls are visible and disabled, and Remote calls and /feedback reject. Tested settings-sidecar feedback helpers remain unmounted and do not claim official log semantics.",
         "The directory browser addresses durable logical Host directories, not the operator native filesystem. Native picking rejects; official browse remains available.",
-        "Agent preset roster and declaration viewing use the four pinned official @deepseek-ai/dsh-web-app preset exports generated at check/build time; selection/creation with official ids is refused rather than aliased. The actual fixed composition is canonical codefast-think; switching presets remains unavailable.",
+        "Agent preset roster and declaration viewing use the five pinned official @deepseek-ai/dsh-web-app preset exports generated at check/build time; selection/creation with official ids is refused rather than aliased. The actual fixed composition is canonical codefast-think; switching presets remains unavailable.",
         "No billing service exists. Account balance uses the official nullable contract; required link fields use inert same-origin URLs and the account availability seam blocks billing navigation. Profile and sign-out use real checked HTTP outcomes.",
         "Analytics collection is disabled. Dynamic runs/jobs are empty and their mutations refuse; literal composition has no HMR lifecycle. These optional no-op lifecycle interfaces do not claim persistent operations.",
         "No image processing binding is configured. Ordinary file uploads use real session-scoped Host receipts; images are refused by the official InputBar picker/drop through a zero-image limit and by the Host with IMAGE_PROCESSOR_UNAVAILABLE. The shared file entry remains available for supported ordinary files. No vision support is claimed.",
@@ -98,11 +98,12 @@
       ],
       "declarationSources": [
         "@deepseek-ai/dsh-web-app/presets/standard.patch.yml",
+        "@deepseek-ai/dsh-web-app/presets/chat.patch.yml",
         "@deepseek-ai/dsh-web-app/presets/ptc.patch.yml",
         "@deepseek-ai/dsh-web-app/presets/minimal.patch.yml",
         "@deepseek-ai/dsh-web-app/presets/cordis.patch.yml"
       ],
-      "declarationSourceCommit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8"
+      "declarationSourceCommit": "741a7ae1a55f760398cf93ae3fd9dbd97cb07e90"
     }
   }
 }

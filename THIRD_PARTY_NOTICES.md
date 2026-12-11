@@ -6,9 +6,9 @@ CodeFast is licensed under [MIT](LICENSE). Third-party components retain their o
 
 ## DeepSeek Harness
 
-[DeepSeek Harness dsh-v0.2.3-alpha.4](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/LICENSE). Copyright (c) 2026 DeepSeek.
+[DeepSeek Harness dsh-v0.3.0-alpha.1](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/LICENSE). Copyright (c) 2026 DeepSeek.
 
-CodeFast adapts the Web client and host services to Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
+CodeFast adapts the Web client and host services to Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
 
 The following adaptations retain the original DeepSeek copyright and MIT license.
 
@@ -34,6 +34,12 @@ These tables list direct workspace dependencies. See `pnpm-lock.yaml` for transi
 | [`@ai-sdk/openai-compatible@3.0.84`](https://github.com/vercel/ai) | Apache-2.0 |
 | [`@cloudflare/computer@0.8.0`](https://github.com/cloudflare/computer) | MIT |
 | [`@cloudflare/think@0.23.0`](https://github.com/cloudflare/agents) | MIT |
+| [`@codemirror/commands@6.11.2`](https://www.npmjs.com/package/@codemirror/commands) | MIT |
+| [`@codemirror/language-data@6.5.2`](https://github.com/codemirror/language-data) | MIT |
+| [`@codemirror/language@6.13.1`](https://www.npmjs.com/package/@codemirror/language) | MIT |
+| [`@codemirror/search@6.7.3`](https://www.npmjs.com/package/@codemirror/search) | MIT |
+| [`@codemirror/state@6.7.6`](https://www.npmjs.com/package/@codemirror/state) | MIT |
+| [`@codemirror/view@6.44.0`](https://www.npmjs.com/package/@codemirror/view) | MIT |
 | [`@fortune-sheet/core@1.0.4`](https://github.com/ruilisi/fortune-sheet) | MIT |
 | [`@fortune-sheet/react@1.0.4`](https://github.com/ruilisi/fortune-sheet) | MIT |
 | [`@js-temporal/polyfill@0.5.1`](https://github.com/js-temporal/temporal-polyfill) | ISC |
@@ -42,6 +48,7 @@ These tables list direct workspace dependencies. See `pnpm-lock.yaml` for transi
 | [`@lexical/react@0.49.0`](https://github.com/facebook/lexical) | MIT |
 | [`@lexical/text@0.49.0`](https://github.com/facebook/lexical) | MIT |
 | [`@lexical/utils@0.49.0`](https://github.com/facebook/lexical) | MIT |
+| [`@lezer/highlight@1.2.5`](https://www.npmjs.com/package/@lezer/highlight) | MIT |
 | [`@platformatic/vfs@0.5.0`](https://github.com/platformatic/vfs) | MIT |
 | [`@shikijs/langs@4.6.0`](https://github.com/shikijs/shiki) | MIT |
 | [`@standard-schema/spec@1.1.0`](https://github.com/standard-schema/standard-schema) | MIT |

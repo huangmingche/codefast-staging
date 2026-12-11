@@ -1,3 +1,4 @@
+import { useDocumentPortal } from "./document-portal.ts";
 /** Compare the pinned selector and its capability-only fork under the same catalog. */
 import React, { useMemo } from "react";
 import { createSnapshotStore } from "@deepseek-ai/dsh-client-store";
@@ -60,7 +61,7 @@ export function ModelEffortFixture({ locale, adapted, state }: { locale: "en" | 
   return <section style={{ paddingTop: 500, margin: "0 auto", width: 640 }}><Component available locked={false}
     directory={setup.directory} load={() => {}}
     useMobile={() => false}
-    useDocumentPortal={() => React.Fragment}
+    useDocumentPortal={useDocumentPortal}
     t={((key: string, values: Record<string, unknown> = {}) => String((copy[locale] as any)[key]).replace(/\{([^}]+)\}/g, (_, name) => String(values[name] ?? ""))) as never}
     resolveText={(text: any) => typeof text === "string" ? text : text[locale] ?? text.en}
     renderSlot={setup.renderSlot as never}

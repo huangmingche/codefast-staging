@@ -1,3 +1,4 @@
+import { useDocumentPortal } from "./document-portal.ts";
 /**
  * Pinned official Plugins page contract guard.
  *
@@ -35,10 +36,9 @@ export function PluginManagerFixture({ locale, state }: { locale: "en" | "zh"; a
       return await (method as any)(...args);
     }]));
     const manager = monitor("pluginManager", {
-      // The official page short-circuits on managementAvailable!==true before
-      // calling these, exactly as the deployed seam does; they stay explicit.
+      // The official manager checks inventory only when a manager read fails.
       listPlugins: async () => ({ ok: true as const, value: [] }),
-      listBundles: async () => ({ ok: true as const, value: [] }),
+      listBundles: readonly ? unsupported : async () => ({ ok: true as const, value: [] }),
       registries: unsupported,
       readBundleDetail: async () => ({ ok: true as const, value: { status: "none" as const } }),
       setBundleEnabled: unsupported,
@@ -78,7 +78,7 @@ export function PluginManagerFixture({ locale, state }: { locale: "en" | "zh"; a
     useConfigLedger: (select: any) => select(NO_CONFIG.getSnapshot()),
     usePluginTabs: (select: any) => select([]),
     useBundleDetails: (select: any) => select(details),
-    useDocumentPortal: () => React.Fragment,
+    useDocumentPortal,
     useClientSync: (select: any) => select({ syncing: false, failures: [] }),
     retryClient: () => {},
     useLocale: (select: any) => select({ active: locale }),

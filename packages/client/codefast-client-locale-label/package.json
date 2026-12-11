@@ -31,7 +31,7 @@
     "forkOf": {
       "package": "@deepseek-ai/dsh-client-locale",
       "path": "packages/client/locale",
-      "commit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
+      "commit": "741a7ae1a55f760398cf93ae3fd9dbd97cb07e90",
       "license": "MIT"
     },
     "reuse": {
@@ -40,7 +40,7 @@
         "@deepseek-ai/dsh-client-locale"
       ],
       "reason": "The upstream browser entry owns a private, hard-coded regional document language mapping with no Host option. Reuse the exported LocaleRuntime and the official dictionaries, language control, preference store and bootstrap contracts. Fork only its activation to let the language writer publish the active locale ID. The disabled original has no fiber.",
-      "sourceReviewCommit": "da0d9842537f4ce472691d53ad9467eaa5a0b0a8",
+      "sourceReviewCommit": "741a7ae1a55f760398cf93ae3fd9dbd97cb07e90",
       "sourceEntries": [
         "@deepseek-ai/dsh-client-locale/src/client/LanguageRow.tsx",
         "@deepseek-ai/dsh-client-locale/src/client/bootstrap.ts",

@@ -27,6 +27,7 @@ function prepare(locale: "en" | "zh", mode: "default" | "built-in" | "broken" = 
     : mode === "broken"
       ? [
           { id: "standard", isDefault: false, broken: "Fixture declaration failed to load." },
+          { id: "chat", isDefault: false, broken: "Fixture declaration failed to load." },
           { id: "ptc", isDefault: false, broken: "Fixture declaration failed to load." },
           { id: "minimal", isDefault: false, broken: "Fixture declaration failed to load." },
           { id: "cordis", isDefault: false, broken: "Fixture declaration failed to load." },
@@ -34,6 +35,7 @@ function prepare(locale: "en" | "zh", mode: "default" | "built-in" | "broken" = 
         ]
       : [
           { id: "standard", isDefault: false, unavailable: copy.unavailableReason },
+          { id: "chat", isDefault: false, unavailable: copy.unavailableReason },
           { id: "ptc", isDefault: false, unavailable: copy.unavailableReason },
           { id: "minimal", isDefault: false, unavailable: copy.unavailableReason },
           { id: "cordis", isDefault: false, unavailable: copy.unavailableReason },

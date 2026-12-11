@@ -22,7 +22,7 @@ pnpm acceptance:parity
 
 模型搜索键盘回归：`node apps/web/tests/parity/run-model-keyboard.mjs`。五组用例覆盖中英 Enter/Tab：不可用模型零提交、提示/菜单保留，可用模型每次恰好提交一次；共享目录额外拒绝缺失和过期模型。`run-commands.mjs` 的六组用例覆盖 `/model` 弹出菜单的禁用选项及键盘路径。
 
-`run-plugin-manager.mjs` 对照官方管理器的中英文页面，Add 保持禁用，可选安装包列表为空。完整应用测试从设置打开管理器，另行核对只读清单。`run-host-capabilities.mjs` 的八组中英对照覆盖官方目录浏览器的创建拒绝、草稿保留、参数一致重试与目录选择，以及固定智能体配置的精确 View 禁用；单独官方内置预设参考仍可键盘打开帮助。项目自己的命名默认项属于 Custom，不伪造 Standard 配置。均不与全应用保真或持久 Host 验收混同。
+`run-plugin-manager.mjs` 对照官方管理器的中英文页面，另外两例检查查询安装包不受支持时的只读状态。完整应用测试从侧栏打开管理器，核对只读清单和安装限制。`run-host-capabilities.mjs` 的八组中英对照覆盖官方目录浏览器的创建拒绝、草稿保留、参数一致重试与目录选择，以及固定智能体配置的精确 View 禁用；单独官方内置预设参考仍可键盘打开帮助。项目自己的命名默认项属于 Custom，不伪造 Standard 配置。均不与全应用保真或持久 Host 验收混同。
 
 账户账单接缝：`node apps/web/tests/parity/run-account.mjs`（四组中英文用例）。对照原官方 AccountSection 的可见禁用态，验证鼠标、键盘、辅助点击、右键均不能发起账单导航，官方 AccountMenu 保留资料展示和退出登录交互，AccountNotices 单独激活通知槽位。测试执行实际接缝注册并按注册的 locale 绑定词典，防止运行期缺失翻译器。
 
@@ -34,7 +34,7 @@ pnpm acceptance:parity
 
 `run-model-effort.mjs` 检查团队模式子菜单、能力缺失时的禁用说明和子会话隐藏规则，并对照官方模型菜单与推理强度选项，验证键盘选择和能力撤回。
 
-`pnpm acceptance:local` 检查构建后的 Worker、128 项清单、已启用的 fiber 和公开登录隔离。`pnpm acceptance:browser-compat` 运行 7 个文档 Worker 和注册策略用例。部署和模型调用需要单独验收。
+`pnpm acceptance:local` 检查构建后的 Worker、133 项清单、已启用的 fiber 和公开登录隔离。`pnpm acceptance:browser-compat` 运行 8 个用例，覆盖 CodeMirror 预览、文档 Worker 和注册策略。部署和模型调用需要单独验收。
 
 侧栏会话引用生命周期：`node apps/web/tests/parity/run-sidebar-lifecycle.mjs`。五个用例使用真实官方 `ClientSessions`、`RemoteStream` 和 `SessionReference`：原实现会误报自己的取消；分叉取消不误报且引用仍真实拒绝；切换到新视图保留正确引用；真实 Host 失败仍是官方 error 状态；仍拥有的引用意外失效继续报告。它是生命周期契约回归，不计作像素对照。
 
