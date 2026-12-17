@@ -39,6 +39,7 @@
     "@deepseek-ai/dsh-api-gateway": "*",
     "@deepseek-ai/dsh-typert-registry": "*",
     "@deepseek-ai/dsh-typert-protocol": "*",
+    "@deepseek-ai/dsh-user-questions": "*",
     "@codefast/agent-presets": "workspace:*"
   },
   "codefast": {
@@ -79,8 +80,9 @@
         "@deepseek-ai/dsh-client-ui-message-feedback/src/client/controller.ts",
         "@deepseek-ai/dsh-client-ui-approval/src/client/contract/slots.ts"
       ],
-      "sourceReviewCommit": "741a7ae1a55f760398cf93ae3fd9dbd97cb07e90",
+      "sourceReviewCommit": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
       "gaps": [
+        "Timed user questions require a native Host. The wait and timeout streams close without events. Answering or holding a timeout returns gateway/endpoint-unavailable.",
         "Session read marks are scoped to the mounted client. Native connector sign-in, action card operations and plugin recommendations are unavailable.",
         "Local accounts have no DeepSeek Platform notification credentials. The official launcher receives account lifecycle events and an empty notification response.",
         "The Workers Host has no web provider registry. web/listProviders reports gateway/endpoint-unavailable.",
@@ -103,7 +105,7 @@
         "@deepseek-ai/dsh-web-app/presets/minimal.patch.yml",
         "@deepseek-ai/dsh-web-app/presets/cordis.patch.yml"
       ],
-      "declarationSourceCommit": "741a7ae1a55f760398cf93ae3fd9dbd97cb07e90"
+      "declarationSourceCommit": "22a53e17f6b4c38096bfa655da76c46f2f9887b3"
     }
   }
 }

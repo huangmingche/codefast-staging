@@ -56,7 +56,7 @@ RPC 桥：
 
 - 包：`@deepseek-ai/dsh-api-session-controller`
 - 路径：`packages/api/session-controller`
-- commit：`741a7ae1a55f760398cf93ae3fd9dbd97cb07e90`
+- commit：`22a53e17f6b4c38096bfa655da76c46f2f9887b3`
 - license：MIT
 - 官方源码只存在于 `.submodules/deepseek-harness`；本包只做 Workers-native 适配。
 

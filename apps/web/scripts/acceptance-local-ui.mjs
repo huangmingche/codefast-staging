@@ -583,8 +583,10 @@ try {
       await page.evaluate(label => {
         [...document.querySelectorAll('[role="dialog"] nav button')].find(item => (item.textContent ?? '').trim() === label)?.click();
       }, locale === 'zh' ? '模型' : 'Models');
-      await page.waitForFunction(() => (document.querySelector('[role="dialog"]')?.innerText ?? '').includes('DeepSeek'), { timeout: 20000 });
-      const settingsText = await page.$eval('[role="dialog"]', element => element.innerText);
+      // A responsive workspace drawer can coexist with the settings dialog.
+      const modelsDialog = '[role="dialog"]:has(nav button)';
+      await page.waitForFunction(selector => document.querySelector(selector)?.innerText.includes('DeepSeek'), { timeout: 20000 }, modelsDialog);
+      const settingsText = await page.$eval(modelsDialog, element => element.innerText);
       assert.match(settingsText, /DeepSeek/u, `${locale}: official DeepSeek provider remains`);
       assert.equal(await page.$('[data-gateway-provider]'), null, `${locale}: removed Cloudflare Gateway provider card is not rendered`);
       await page.screenshot({ path: join(artifacts, `models-providers-${locale}.png`) });

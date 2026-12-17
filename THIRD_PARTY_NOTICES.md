@@ -6,9 +6,9 @@ CodeFast is licensed under [MIT](LICENSE). Third-party components retain their o
 
 ## DeepSeek Harness
 
-[DeepSeek Harness dsh-v0.3.0-alpha.1](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/LICENSE). Copyright (c) 2026 DeepSeek.
+[DeepSeek Harness dsh-v0.3.0-rc.4](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/README.md) is licensed under [MIT](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/LICENSE). Copyright (c) 2026 DeepSeek.
 
-CodeFast adapts the Web client and host services to Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/741a7ae1a55f760398cf93ae3fd9dbd97cb07e90/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
+CodeFast adapts the Web client and host services to Cloudflare Workers. See the [upstream notices](https://github.com/deepseek-ai/deepseek-harness/blob/22a53e17f6b4c38096bfa655da76c46f2f9887b3/THIRD_PARTY_NOTICES.md) for bundled Cordis libraries and other dependencies.
 
 The following adaptations retain the original DeepSeek copyright and MIT license.
 

@@ -1,7 +1,7 @@
 {
   "name": "@codefast/web",
   "license": "MIT",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "type": "module",
   "scripts": {
@@ -169,7 +169,7 @@
         "@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx",
         "@deepseek-ai/dsh-client-ui-settings-general/src/client/SettingsSectionView.tsx"
       ],
-      "sourceReviewCommit": "741a7ae1a55f760398cf93ae3fd9dbd97cb07e90"
+      "sourceReviewCommit": "22a53e17f6b4c38096bfa655da76c46f2f9887b3"
     }
   },
   "packageManager": "pnpm@12.16.1",

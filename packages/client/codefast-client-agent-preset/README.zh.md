@@ -2,7 +2,7 @@
 
 中文 · [English](README.md)
 
-完整、标记的官方 `@deepseek-ai/dsh-client-ui-agent-preset` fork（pinned `dsh-v0.3.0-alpha.1`，commit `741a7ae1a55f760398cf93ae3fd9dbd97cb07e90`，MIT）。
+完整、标记的官方 `@deepseek-ai/dsh-client-ui-agent-preset` fork（pinned `dsh-v0.3.0-rc.4`，commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3`，MIT）。
 
 - 保留官方全部 controllers/components：真实 `load()`、introduce 动画、refusal Toast/dismissRefusal、main=false 处理、Coding Tools 菜单 effect、官方 guides、官方 CSS 与 locale；
 - 八种语言的指南和预设说明统一使用小写简称 `dsh`。

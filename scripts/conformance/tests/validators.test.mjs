@@ -24,7 +24,7 @@ function fixture(t) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, typeof value === "string" ? value : JSON.stringify(value));
   };
-  write("dsh-source.lock.json", { repository: "https://github.com/deepseek-ai/deepseek-harness.git", referencePath: ".submodules/deepseek-harness", tag: "dsh-v0.3.0-alpha.1", commit, tree: "b".repeat(40) });
+  write("dsh-source.lock.json", { repository: "https://github.com/deepseek-ai/deepseek-harness.git", referencePath: ".submodules/deepseek-harness", tag: "dsh-v0.3.0-rc.4", commit, tree: "b".repeat(40) });
   write(".submodules/deepseek-harness/packages/client/ui-sample/package.json", { name: target, license: "MIT", dsh: { client: { platform: "web" } }, exports: { ".": "./lib/index.js", "./client": "./lib/client.js", "./src/*": "./src/*", "./src/private/*": null } });
   write(".submodules/deepseek-harness/packages/bundle/web-app/cordis.patch.yml", `- insert:\n    - id: sample\n      name: '${target}'\n`);
   write("apps/web/composition.profile.json", { client: [{ name: target, id: "client:sample", origin: "upstream" }] });
@@ -285,7 +285,7 @@ test("source gate validates the release tag target and rejects dirty source", (t
   const path = join(f.root, ".submodules/deepseek-harness");
   const git = (...args) => execFileSync("git", ["-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "core.hooksPath=/dev/null", "-C", path, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 10_000 }).trim();
   git("init", "-q"); git("add", "."); git("-c", "user.name=Conformance Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture");
-  git("tag", "dsh-v0.3.0-alpha.1");
+  git("tag", "dsh-v0.3.0-rc.4");
   const lock = JSON.parse(readFileSync(join(f.root, "dsh-source.lock.json")));
   lock.commit = git("rev-parse", "HEAD"); lock.tree = git("rev-parse", "HEAD^{tree}");
   f.write("dsh-source.lock.json", lock);

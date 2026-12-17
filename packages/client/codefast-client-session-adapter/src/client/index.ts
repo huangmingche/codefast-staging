@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { ConnectionHandle } from "@deepseek-ai/dsh-client-connection/client";
 import { createWebConnectionRpc } from "@deepseek-ai/dsh-client-connection/src/client/rpc.ts";
 import { installRemoteMount } from "./remote-mount.ts";
+import { unavailableUserQuestions } from "./user-questions-remote.ts";
 import { createSettingsRemote, unavailableWebRemote } from "./settings-remote.ts";
 import { createScheduleRemote } from "./schedule-remote.ts";
 import { createRemoteInvalidations } from "./remote-events.ts";
@@ -1344,10 +1345,6 @@ export async function apply(ctx: Context): Promise<void> {
     clear: async () => unavailable("unavailable"),
   };
   const remoteCredentials = createCredentialsRemote(hostTransport);
-  const remoteUserQuestions = {
-    attachWait: () => undefined,
-    answer: async () => unavailable("unavailable"),
-  };
   const remoteSkills = {
     list: async () => ({
       ok: true as const,
@@ -1529,7 +1526,7 @@ export async function apply(ctx: Context): Promise<void> {
   Object.assign(remote as unknown as Record<string, unknown>, {
     goals: remoteGoals,
     credentials: remoteCredentials,
-    userQuestions: remoteUserQuestions,
+    userQuestions: unavailableUserQuestions,
     skills: remoteSkills,
     fileReferences: remoteFileReferences,
     sessionReferenceResolver: remoteSessionReferenceResolver,
@@ -1551,7 +1548,7 @@ export async function apply(ctx: Context): Promise<void> {
   });
   ctx.provide("remote.goals", remoteGoals);
   ctx.provide("remote.credentials", remoteCredentials);
-  ctx.provide("remote.userQuestions", remoteUserQuestions);
+  ctx.provide("remote.userQuestions", unavailableUserQuestions);
   ctx.provide("remote.skills", remoteSkills);
   ctx.provide("remote.fileReferences", remoteFileReferences);
   ctx.provide("remote.sessionReferenceResolver", remoteSessionReferenceResolver);

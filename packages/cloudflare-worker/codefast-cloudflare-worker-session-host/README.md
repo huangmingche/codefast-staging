@@ -79,7 +79,7 @@ stream.
 
 - Package: `@deepseek-ai/dsh-api-session-controller`
 - Path: `packages/api/session-controller`
-- Commit: `741a7ae1a55f760398cf93ae3fd9dbd97cb07e90`
+- Commit: `22a53e17f6b4c38096bfa655da76c46f2f9887b3`
 - License: MIT
 - Official source lives only in `.submodules/deepseek-harness`; this package is a
   Workers-native adaptation.

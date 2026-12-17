@@ -776,18 +776,10 @@
         "unavailableReason": "Official dsh plugin is present in the roster but not started by this deployment."
       },
       {
-        "name": "@deepseek-ai/dsh-client-ui-rewind",
-        "id": "client:official:client-ui-rewind",
-        "origin": "upstream",
-        "order": 1012,
-        "disabled": true,
-        "unavailableReason": "Official dsh plugin is present in the roster but not started by this deployment."
-      },
-      {
         "name": "@deepseek-ai/dsh-client-ui-sidechat",
         "id": "client:official:client-ui-sidechat",
         "origin": "upstream",
-        "order": 1013,
+        "order": 1012,
         "disabled": true,
         "unavailableReason": "Official dsh plugin is present in the roster but not started by this deployment."
       },
@@ -795,7 +787,7 @@
         "name": "@deepseek-ai/dsh-client-ui-slot-inspector",
         "id": "client:official:client-ui-slot-inspector",
         "origin": "upstream",
-        "order": 1014,
+        "order": 1013,
         "disabled": true,
         "unavailableReason": "Official dsh plugin is present in the roster but not started by this deployment."
       },
@@ -803,13 +795,21 @@
         "name": "@deepseek-ai/dsh-cordis-client-runner",
         "id": "client:official:cordis-client-runner",
         "origin": "upstream",
-        "order": 1015,
+        "order": 1014,
         "disabled": true,
         "unavailableReason": "Official dsh plugin is present in the roster but not started by this deployment."
       },
       {
         "name": "@deepseek-ai/dsh-cua",
         "id": "client:official:cua",
+        "origin": "upstream",
+        "order": 1015,
+        "disabled": true,
+        "unavailableReason": "Official dsh plugin is present in the roster but not started by this deployment."
+      },
+      {
+        "name": "@deepseek-ai/dsh-cua-animations",
+        "id": "client:official:cua-animations",
         "origin": "upstream",
         "order": 1016,
         "disabled": true,

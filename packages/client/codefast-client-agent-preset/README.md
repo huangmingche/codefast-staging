@@ -2,7 +2,7 @@
 
 [中文](README.zh.md) · English
 
-Complete, marked fork of the official `@deepseek-ai/dsh-client-ui-agent-preset` (pinned `dsh-v0.3.0-alpha.1`, commit `741a7ae1a55f760398cf93ae3fd9dbd97cb07e90`, MIT).
+Complete, marked fork of the official `@deepseek-ai/dsh-client-ui-agent-preset` (pinned `dsh-v0.3.0-rc.4`, commit `22a53e17f6b4c38096bfa655da76c46f2f9887b3`, MIT).
 
 - Preserves every official controller/component behavior: real `load()`, introduce animation, refusal Toast/dismissRefusal, main=false handling, Coding Tools menu effects, official guides, official CSS and locales;
 - The guides and preset descriptions use lowercase `dsh` in all eight languages.

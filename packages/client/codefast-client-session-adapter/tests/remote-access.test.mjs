@@ -13,6 +13,21 @@ const Registry = await import('@deepseek-ai/dsh-typert-registry/client');
 const Access = await import('@deepseek-ai/dsh-api-remote-access/client');
 const { createHostRemoteStream } = await import('../../codefast-client-session-host/src/remote-stream.ts');
 const { installRemoteMount } = await import('../src/client/remote-mount.ts');
+const { unavailableUserQuestions } = await import('../src/client/user-questions-remote.ts');
+for (const open of [unavailableUserQuestions.attachWait, unavailableUserQuestions.watchTimeout]) {
+  const stream = open('session', 'question');
+  assert.deepEqual(await Array.fromAsync(stream), [], 'no fabricated wait or timeout');
+  assert.throws(() => stream.send(), { code: 'gateway/endpoint-unavailable' });
+  stream.end();
+  stream.dispose();
+  stream.dispose();
+}
+for (const action of [unavailableUserQuestions.holdTimeout, unavailableUserQuestions.answer]) {
+  const result = await action('session', 'question');
+  assert.equal(result.ok, false);
+  assert.equal(result.error.code, 'gateway/endpoint-unavailable');
+  assert.equal(result.error.details.capability, 'userQuestions');
+}
 const { RemoteStreamMux } = await import('../../../cloudflare-worker/codefast-cloudflare-worker-wire-rpc/src/mux.ts');
 const { registerRemoteAccessStreamEndpoint } = await import('../../../cloudflare-worker/codefast-cloudflare-worker-session-host/src/remote-access.ts');
 const until = async (predicate, label) => { const deadline = Date.now() + 3000; while (!predicate()) { if (Date.now() > deadline) throw new Error(`Timed out: ${label}`); await new Promise(resolve => setTimeout(resolve, 2)); } };

@@ -36,3 +36,7 @@ node --experimental-strip-types packages/client/codefast-client-session-adapter/
 投影版本由 Host 的 SQLite 事务生成，与聊天事件游标独立。所有 baseline、控制帧、rename 回执和旧 SSE 接缝使用同一服务器版本；客户端不再用 `Date.now()` 构造序号，也不在收到快照后读取更新的 state 重算旧版本值。缺少真实版本的旧 Host 会明确失败。这个版本域仍不是官方统一事件日志的 consistent cut，保留为已登记兼容差异。
 
 `$stream` 直接使用官方稳定导出的 `RemoteStream`。只有物理载体故障转换为可恢复的 CarrierError；业务及协议故障保持终止，旧传输回退仅用于真实 endpoint-unavailable。审批使用官方 `PendingApproval` UI waterfall，按 Session 保留 scope、AbortSignal 和单次读取；只有明确用户决定才提交 Host，异常不会自动拒绝，变更通知可重试同一决定。只有已经明确选择的决定遇到瞬时网络/HTTP 失败时，才按 250ms、1s 最多两次幂等重试；连接恢复和 owner baseline 也触发恢复。读取待审批项没有轮询 interval，UI 异常、撤回与取消绝不会转换为 rejected。
+
+## 计时提问
+
+Workers 不发起桌面端提问。`attachWait` 和 `watchTimeout` 直接结束，不接管提问，也不发送倒计时。`answer` 和 `holdTimeout` 返回 `gateway/endpoint-unavailable`。`tests/remote-access.test.mjs` 核对这四个接口、流的关闭和重复释放。

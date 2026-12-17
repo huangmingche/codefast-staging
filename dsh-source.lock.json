@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/deepseek-ai/deepseek-harness.git",
-  "tag": "dsh-v0.3.0-alpha.1",
-  "commit": "741a7ae1a55f760398cf93ae3fd9dbd97cb07e90",
-  "tree": "71121d84ed8be72bd09ff86f917f66956eb09d7b",
+  "tag": "dsh-v0.3.0-rc.4",
+  "commit": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+  "tree": "c3a6ea175ea2e34870ed22edac4b77df06467397",
   "referencePath": ".submodules/deepseek-harness"
 }
