@@ -4,3 +4,6 @@
 [submodule "deepseek-harness-paper"]
 	path = .submodules/deepseek-harness-paper
 	url = https://github.com/cordiverse/paper.git
+[submodule "a7s-builder"]
+	path = .submodules/a7s-builder
+	url = https://github.com/A7s-AI/a7s-builder.git
